@@ -44,6 +44,16 @@ const T = {
     famTag: "The families", famA: "One order,", famB: " four families",
     famLead: `An order of ${EX_QTY} Signature boxes (AED ${aed(ex.totalAed, 2)}) is offered to the families by how much each has ready. Each replies with how many they can make, and any boxes left are offered to the others.`,
     boxes: "boxes", meet: "Meet the families →", heritage: "Discover Al Dhafra's heritage →",
+    whyTag: "For businesses", whyA: "Why companies", whyB: " gift with us",
+    why: [
+      ["A gift with a story", "Not another generic hamper. Every box carries Liwa dates, Sadu and desert honey, with the story of the family who made it."],
+      ["Impact you can report", "Your order pays Al Dhafra families directly. You can see which families made your boxes and what they earned, ready for your CSR or ESG report."],
+      ["Proudly Emirati", "Made in the UAE by Emirati families, keeping heritage crafts like Sadu alive, in step with national priorities such as Make it in the Emirates."],
+      ["Easy for your team", "One WhatsApp message, fixed prices, volume discounts, one supplier and one invoice, in Arabic or English, for 10 boxes or 1,000."],
+    ],
+    modelTag: "The model", modelA: "Amul did it", modelB: " for milk. We're doing it for Al Dhafra.",
+    modelLead: "India's White Revolution turned millions of small dairy farmers into a cooperative that competes with the biggest brands. We follow the same idea: families make, we pool, brand, sell and deliver.",
+    modelLink: "Read the story →",
     endTag: "Ramadan · Eid · National Day", endA: "Ready to", endB: " order?", endLead: "Hadi, our WhatsApp assistant, takes your order in about two minutes, in Arabic or English.",
   },
   ar: {
@@ -70,6 +80,16 @@ const T = {
     famTag: "الأسر", famA: "طلب واحد،", famB: " أربع أسر",
     famLead: `طلب من ${EX_QTY} علبة مميزة (${aed(ex.totalAed, 2)} درهم) يُعرض على الأسر حسب ما لدى كل منها. ترد كل أسرة بعدد ما تستطيع صنعه، ويُعرض الباقي على الأسر الأخرى.`,
     boxes: "علبة", meet: "← تعرّفوا على الأسر", heritage: "← اكتشفوا تراث الظفرة",
+    whyTag: "للشركات", whyA: "لماذا تختار الشركات", whyB: " هداياها معنا",
+    why: [
+      ["هدية لها حكاية", "ليست سلة هدايا عادية. كل علبة تحمل تمور ليوا والسدو وعسل الصحراء، مع حكاية الأسرة التي صنعتها."],
+      ["أثر يمكنكم قياسه", "يذهب طلبكم مباشرة إلى أسر الظفرة. ترون أي الأسر صنعت علبكم وكم كسبت، جاهزاً لتقارير المسؤولية المجتمعية والاستدامة."],
+      ["صناعة إماراتية", "صُنعت في الإمارات بأيدي أسر إماراتية، تحفظ حرفاً تراثية مثل السدو، انسجاماً مع أولويات وطنية مثل اصنع في الإمارات."],
+      ["سهلة لفريقكم", "رسالة واتساب واحدة، أسعار ثابتة، خصومات على الكميات، مورّد واحد وفاتورة واحدة، بالعربية أو الإنجليزية، من 10 علب إلى 1000."],
+    ],
+    modelTag: "النموذج", modelA: "فعلتها أمول", modelB: " مع الحليب، ونفعلها مع الظفرة.",
+    modelLead: "حوّلت الثورة البيضاء في الهند ملايين مزارعي الألبان الصغار إلى تعاونية تنافس أكبر العلامات. نتبع الفكرة نفسها: الأسر تصنع، ونحن نجمع ونسوّق ونبيع ونوصل.",
+    modelLink: "← اقرأوا القصة",
     endTag: "رمضان · العيد · اليوم الوطني", endA: "جاهزون", endB: " للطلب؟", endLead: "يأخذ هادي، مساعدنا على واتساب، طلبكم في دقيقتين تقريباً، بالعربية أو الإنجليزية.",
   },
 } as const;
@@ -179,6 +199,25 @@ export default function LandingView({ lang }: { lang: Lang }) {
           ))}
         </div>
         <Reveal><div className="lx-cta left"><Link href={fam} className="lx-link">{t.meet}</Link></div></Reveal>
+      </section>
+
+      <section className="lx-section" id="why">
+        <Reveal className="lx-head"><span className="tag">{t.whyTag}</span><h2 className="display-sm"><span className="fade">{t.whyA}</span>{t.whyB}</h2></Reveal>
+        <ol className="lx-why">
+          {t.why.map(([title, d], i) => (
+            <Reveal as="li" key={title} delay={i * 80}>
+              <span className="num">0{i + 1}</span>
+              <b>{title}</b>
+              <p>{d}</p>
+            </Reveal>
+          ))}
+        </ol>
+        <Reveal className="lx-model">
+          <span className="tag">{t.modelTag}</span>
+          <p className="display-sm"><span className="fade">{t.modelA}</span>{t.modelB}</p>
+          <p className="lx-lead">{t.modelLead}</p>
+          <Link href={ar ? "/ar/heritage#model" : "/heritage#model"} className="lx-link">{t.modelLink}</Link>
+        </Reveal>
       </section>
 
       <section className="lx-final">

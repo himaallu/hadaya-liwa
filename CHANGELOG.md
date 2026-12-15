@@ -2,6 +2,10 @@
 
 All notable changes to this project are recorded here, newest first.
 
+## Why companies + Amul model
+- Landing: "Why companies gift with us" (story, CSR/ESG impact, Proudly Emirati, easy ordering) and an Amul / White Revolution model card (EN + AR).
+- Heritage: "Inspired by Amul and India's White Revolution" section; fort photo in History; packing photo above "We are the bridge" (AI-generated illustrations).
+
 ## 15 Dec 2026
 
 ### Added (tester feedback)
