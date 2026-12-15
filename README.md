@@ -4,7 +4,24 @@
 
 > **Pivot, 15 Dec 2026.** Our Round 2 submission was **Wasl**, a WhatsApp + NFC/QR link between festival visitors and vendors. About 45 Tatweer teams built similar post-festival reorder tools, so we pivoted to **Hadaya Liwa**: Al Dhafra producers jointly fill corporate gift orders (Ramadan, Eid, National Day) as a cooperative. Same mission (lasting income after visitors leave), bigger repeat buyers. Carried over: WhatsApp-first and bilingual. Details: [docs/pivot.md](docs/pivot.md). The Wasl plan is kept for the record in [docs/plan.md](docs/plan.md).
 
-**Live app:** https://hadaya-liwa.vercel.app · Web chat at `/` · Admin at `/admin` · Tester log at `/test-log`
+**Live app:** https://hadaya-liwa.vercel.app · Buyer chat at `/` · Producer phones (simulated) at `/phones` · Admin at `/admin` · Tester log at `/test-log`
+
+## Demo mode (current deployment)
+
+The live app runs with **no third-party keys and dummy data**:
+
+| Part | Demo mode (no keys) | With keys |
+| --- | --- | --- |
+| Assistant | Scripted assistant (`lib/scripted-agent.ts`): asks the same five questions in English or Arabic and calls the same pricing functions | Google Gemini (`GEMINI_API_KEY`) with function calling |
+| WhatsApp | Simulated: producer messages appear on 4 on-screen phones at `/phones`, where you tap 1 or 2 | Twilio WhatsApp Sandbox |
+| Storage | Vercel Blob in the project's own Vercel account (no outside key) | Supabase (`SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`) |
+| Members | 4 sample producers with demo numbers +971500000001 to 4 | Testers' real numbers, set in `/admin` |
+
+**How to test with 2 people (phone browsers):**
+1. Buyer opens https://hadaya-liwa.vercel.app and orders, for example "250 Signature boxes", "28 December", "Abu Dhabi", "Test Company", then "yes".
+2. Producer opens https://hadaya-liwa.vercel.app/phones, sees their share arrive and taps **1 · Accept** or **2 · Decline**.
+3. Anyone with the admin password opens `/admin` and sees the order, each share and its status (refreshes every 5 s).
+4. Each tester fills in `/test-log`.
 
 ## What it does
 
@@ -32,11 +49,13 @@ Worked example (tested in `tests/rules.test.ts`): 250 Signature boxes → AED 22
 
 | Real | Simulated |
 | --- | --- |
-| WhatsApp messages to buyers and producers (Twilio WhatsApp Sandbox) | **Payments**: no payment link, no money collected |
-| AI assistant (Google Gemini, `gemini-3.5-flash-lite` by default) in Arabic and English | **VAT**: calculated and shown, no tax invoice issued |
-| Pricing, discounts and allocation rules | **Deposits**: calculated and shown, not collected |
-| Orders, allocations and accept/decline stored in Supabase | **Producers and stock**: 4 sample members with sample stock and earnings |
-| Producer accept/decline by WhatsApp reply | **Delivery and logistics**: not handled |
+| Pricing, discounts, VAT and deposit calculations, delivery-date check | **Payments**: no payment link, no money collected |
+| Allocation of each order across members | **VAT**: calculated and shown, no tax invoice issued |
+| Orders, shares and accept/decline, stored and shown live in `/admin` | **Deposits**: calculated and shown, not collected |
+| English and Arabic conversation | **Producers and stock**: 4 sample members with sample stock and earnings |
+| Tester log | **WhatsApp** (in demo mode): on-screen phones at `/phones` instead of real messages |
+| | **AI** (in demo mode): a scripted assistant instead of Gemini |
+| | **Delivery and logistics**: not handled |
 
 ## Try it on WhatsApp (Twilio Sandbox)
 
@@ -56,7 +75,7 @@ npm test                     # rules, order flow, webhook signature and dedupe
 npm run dev
 ```
 
-Without Supabase variables the app keeps data in memory, which is fine locally but not on Vercel.
+With no keys at all the app runs in demo mode. Locally it keeps data in memory; on Vercel, connect a Blob store (Storage → Create → Blob) and it uses that.
 
 **Deploy:**
 1. Supabase: create a project, run [`supabase/schema.sql`](supabase/schema.sql) in the SQL editor, copy the project URL and service-role key.
@@ -69,11 +88,13 @@ Without Supabase variables the app keeps data in memory, which is fine locally b
 ```
 lib/rules.ts         Pricing, delivery-date and allocation rules (pure, unit-tested)
 lib/agent.ts         Gemini function-calling loop: create_quote, confirm_order; max 6 tool calls per turn
+lib/scripted-agent.ts  Demo-mode assistant used when no GEMINI_API_KEY is set
 lib/orders.ts        Quotes, orders, allocations, producer 1/2 replies
-lib/store.ts         Supabase document store (in-memory fallback for local dev)
+lib/store.ts         Document store: Supabase, else Vercel Blob, else in-memory (local dev)
 lib/whatsapp.ts      Twilio WhatsApp sender
 app/page.tsx         Web chat (same agent as WhatsApp)
 app/api/whatsapp     Twilio webhook: signature check, duplicate MessageSid ignored
+app/phones           Simulated producer WhatsApp (demo mode)
 app/admin            Orders, allocations, member phones (password from ADMIN_PASSWORD)
 app/test-log         Tester log form: name, role, start/end, rating, quote, would-use
 tests/               Vitest tests

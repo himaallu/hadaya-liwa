@@ -62,7 +62,7 @@ export default function Home() {
         <button disabled={busy || !sid}>Send</button>
       </form>
       <p className="sub" style={{ marginTop: 12 }}>
-        <button className="ghost" onClick={newOrder}>New order</button> · <a href="/test-log">Tester feedback form</a>
+        <button className="ghost" onClick={newOrder}>New order</button> · <a href="/phones">Producer phones (demo)</a> · <a href="/test-log">Tester feedback form</a>
       </p>
     </main>
   );

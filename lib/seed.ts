@@ -1,5 +1,6 @@
 // Four sample cooperative members. Names and numbers are placeholders for the pilot;
-// phones are set from env (MEMBER_PHONE_1..4) or from /admin so testers can use their own phones.
+// Phones come from env (MEMBER_PHONE_1..4) or /admin; otherwise dummy demo numbers +97150000000N,
+// whose WhatsApp messages appear on the simulated phones at /phones.
 export interface Member {
   id: string;
   nameEn: string;
@@ -19,5 +20,5 @@ export const SEED_MEMBERS: Member[] = [
 ];
 
 export function seedMembersWithEnvPhones(): Member[] {
-  return SEED_MEMBERS.map((m, i) => ({ ...m, phone: process.env[`MEMBER_PHONE_${i + 1}`] ?? "" }));
+  return SEED_MEMBERS.map((m, i) => ({ ...m, phone: process.env[`MEMBER_PHONE_${i + 1}`] || `+97150000000${i + 1}` }));
 }

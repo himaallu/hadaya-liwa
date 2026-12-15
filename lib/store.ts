@@ -1,7 +1,9 @@
 // Tiny document store: one Supabase table `docs(collection, id, data, created_at)`.
-// Without SUPABASE_URL it falls back to process memory (local dev and tests only:
+// Without Supabase it uses Vercel Blob (BLOB_READ_WRITE_TOKEN, created by Vercel for the project),
+// and without either it falls back to process memory (local dev and tests only:
 // on Vercel, memory is not shared between function instances).
 import { createClient, SupabaseClient } from "@supabase/supabase-js";
+import { get as blobGet, put as blobPut, list as blobList } from "@vercel/blob";
 
 export interface Store {
   get<T>(collection: string, id: string): Promise<T | null>;
@@ -59,6 +61,51 @@ class SupabaseStore implements Store {
   }
 }
 
+
+// Vercel Blob: one private JSON blob per document at <collection>/<id>.json. Reads bypass the cache.
+class BlobStore implements Store {
+  // Only [A-Za-z0-9_-] in pathnames: other characters become .xx (hex), since '%' gets double-encoded on read.
+  private path = (c: string, id: string) => `${c}/${id.replace(/[^A-Za-z0-9_-]/g, (ch) => "." + ch.charCodeAt(0).toString(16))}.json`;
+  private async read<T>(pathname: string): Promise<T | null> {
+    const r = await blobGet(pathname, { access: "private", useCache: false }).catch(() => null);
+    if (!r || r.statusCode !== 200) return null;
+    return JSON.parse(await new Response(r.stream).text()) as T;
+  }
+  async get<T>(c: string, id: string) {
+    const doc = await this.read<{ data: T }>(this.path(c, id));
+    return doc ? doc.data : null;
+  }
+  private async write<T>(c: string, id: string, data: T, at: number, overwrite: boolean) {
+    await blobPut(this.path(c, id), JSON.stringify({ at, data }), {
+      access: "private", contentType: "application/json", addRandomSuffix: false, allowOverwrite: overwrite, cacheControlMaxAge: 60,
+    });
+  }
+  async put<T>(c: string, id: string, data: T) {
+    const prev = await this.read<{ at: number }>(this.path(c, id));
+    await this.write(c, id, data, prev?.at ?? Date.now(), true);
+  }
+  async insertIfAbsent<T>(c: string, id: string, data: T) {
+    try {
+      await this.write(c, id, data, Date.now(), false);
+      return true;
+    } catch (e) {
+      if (await this.read(this.path(c, id))) return false; // already exists
+      throw e;
+    }
+  }
+  async list<T>(c: string) {
+    const pathnames: string[] = [];
+    let cursor: string | undefined;
+    do {
+      const page = await blobList({ prefix: `${c}/`, cursor, limit: 1000 });
+      pathnames.push(...page.blobs.map((b) => b.pathname));
+      cursor = page.hasMore ? page.cursor : undefined;
+    } while (cursor);
+    const docs = await Promise.all(pathnames.map((p) => this.read<{ at: number; data: T }>(p)));
+    return docs.filter((d): d is { at: number; data: T } => d !== null).sort((a, b) => a.at - b.at).map((d) => d.data);
+  }
+}
+
 const g = globalThis as unknown as { __hadayaStore?: Store };
 
 export function store(): Store {
@@ -67,7 +114,9 @@ export function store(): Store {
     const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
     g.__hadayaStore = url && key
       ? new SupabaseStore(createClient(url, key, { auth: { persistSession: false } }))
-      : new MemoryStore();
+      : process.env.BLOB_READ_WRITE_TOKEN
+        ? new BlobStore()
+        : new MemoryStore();
   }
   return g.__hadayaStore;
 }
@@ -76,3 +125,6 @@ export function setStoreForTests(s: Store | undefined) {
   g.__hadayaStore = s;
 }
 export const newMemoryStore = (): Store => new MemoryStore();
+
+export const storeKind = () =>
+  process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY ? "supabase" : process.env.BLOB_READ_WRITE_TOKEN ? "vercel-blob" : "memory";

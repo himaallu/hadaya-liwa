@@ -5,7 +5,7 @@ type Member = { id: string; nameEn: string; nameAr: string; productEn: string; p
 type Alloc = { id: string; orderId: string; memberName: string; phone: string; boxes: number; shareAed: number; status: string; notified: string; respondedAt?: string };
 type Order = { id: string; ref: string; createdAt: string; channel: string; company: string; city: string; deliverBy: string; pricing: { tier: string; qty: number; totalAed: number; depositAed: number; discountPct: number } };
 type TestLog = { id: string; name: string; role: string; start: string; end: string; rating: number; quote: string; wouldUse: string };
-type Data = { members: Member[]; orders: Order[]; allocations: Alloc[]; testLogs: TestLog[] };
+type Data = { mode: { ai: string; storage: string; whatsapp: string }; members: Member[]; orders: Order[]; allocations: Alloc[]; testLogs: TestLog[] };
 
 const aed = (n: number) => "AED " + n.toLocaleString("en", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
@@ -53,6 +53,7 @@ export default function Admin() {
     <main className="wide">
       <h1>Hadaya Liwa admin</h1>
       <p className="sub">Refreshes every 5 s · last update {updated}. Payments, VAT and deposits are simulated.</p>
+      <div className="banner">Mode · assistant: <b>{data.mode.ai}</b> · storage: <b>{data.mode.storage}</b> · WhatsApp: <b>{data.mode.whatsapp}</b> · <a href="/phones">producer phones</a></div>
 
       <h2>Orders ({data.orders.length})</h2>
       {data.orders.length === 0 && <p className="sub">No orders yet.</p>}
@@ -71,7 +72,7 @@ export default function Admin() {
                     <td>{a.boxes}</td>
                     <td>{aed(a.shareAed)}</td>
                     <td><span className={`pill ${a.status}`}>{a.status}</span>{a.respondedAt && <><br /><small>{new Date(a.respondedAt).toLocaleTimeString()}</small></>}</td>
-                    <td><small>{a.notified.startsWith("not-sent") ? a.notified : "sent"}</small></td>
+                    <td><small>{a.notified.startsWith("not-sent") ? a.notified : a.notified === "simulated" ? "simulated" : "sent"}</small></td>
                     <td>
                       <button className="ghost" onClick={() => post({ action: "allocation", id: a.id, status: "accepted" })}>accept</button>{" "}
                       <button className="ghost" onClick={() => post({ action: "allocation", id: a.id, status: "declined" })}>decline</button>

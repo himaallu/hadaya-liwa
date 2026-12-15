@@ -1,4 +1,14 @@
 import twilio from "twilio";
+import { randomUUID } from "crypto";
+import { store } from "./store";
+
+export interface OutboxMessage { id: string; at: string; phone: string; direction: "to-phone" | "from-phone"; body: string }
+
+/** Record a message on the simulated phones at /phones (used when Twilio is not configured). */
+export async function recordSimulated(phone: string, direction: OutboxMessage["direction"], body: string) {
+  const m: OutboxMessage = { id: randomUUID(), at: new Date().toISOString(), phone: normalizePhone(phone), direction, body };
+  await store().put("outbox", m.id, m);
+}
 
 export function twilioConfigured() {
   return Boolean(process.env.TWILIO_ACCOUNT_SID && process.env.TWILIO_AUTH_TOKEN && process.env.TWILIO_WHATSAPP_FROM);
@@ -8,8 +18,8 @@ export function twilioConfigured() {
 export async function sendWhatsApp(toPhone: string, body: string): Promise<string> {
   if (!toPhone) return "not-sent:no-phone";
   if (!twilioConfigured()) {
-    console.log(`[whatsapp:simulated] to ${toPhone}: ${body}`);
-    return "not-sent:twilio-not-configured";
+    await recordSimulated(toPhone, "to-phone", body);
+    return "simulated";
   }
   try {
     const client = twilio(process.env.TWILIO_ACCOUNT_SID!, process.env.TWILIO_AUTH_TOKEN!);

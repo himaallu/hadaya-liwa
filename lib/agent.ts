@@ -4,6 +4,9 @@ import { GoogleGenAI, FunctionCallingConfigMode, type Content, type FunctionCall
 import { store } from "./store";
 import { confirmOrder, createQuote, QuoteInput, todayUae } from "./orders";
 import { TIERS } from "./rules";
+import { scriptedTurn, ScriptState } from "./scripted-agent";
+
+export const aiMode = () => (process.env.GEMINI_API_KEY ? "gemini" : "scripted-demo");
 
 export const MODEL = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
 export const MAX_TOOL_CALLS_PER_TURN = 6;
@@ -77,6 +80,7 @@ interface Conversation {
   id: string;
   channel: "web" | "whatsapp";
   contents: Content[];
+  script?: ScriptState;
   updatedAt: string;
 }
 
@@ -119,9 +123,18 @@ export async function chat(conversationId: string, channel: "web" | "whatsapp", 
   };
   conv.contents ??= [];
   if (RESET_WORDS.has(text.toLowerCase())) {
-    conv = { ...conv, contents: [] };
+    conv = { ...conv, contents: [], script: {} };
     await s.put("conversations", conversationId, conv);
     return "Started a new order. How many gift boxes do you need?\nبدأنا طلباً جديداً. كم علبة هدايا تحتاج؟";
+  }
+
+  // Demo mode: no AI key configured, so use the fixed script with the same pricing functions.
+  if (!process.env.GEMINI_API_KEY) {
+    conv.script ??= {};
+    const r = await scriptedTurn(conv.script, text, conversationId, channel);
+    conv.updatedAt = new Date().toISOString();
+    await s.put("conversations", conversationId, conv);
+    return r;
   }
 
   const contents = conv.contents;

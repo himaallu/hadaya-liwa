@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { isAdmin } from "@/lib/auth";
-import { store } from "@/lib/store";
+import { store, storeKind } from "@/lib/store";
+import { aiMode } from "@/lib/agent";
+import { twilioConfigured } from "@/lib/whatsapp";
 import { AllocationRow, getMembers, Order, setAllocationStatus, updateMember } from "@/lib/orders";
 
 export const dynamic = "force-dynamic";
@@ -11,7 +13,8 @@ export async function GET(req: NextRequest) {
   const [members, orders, allocations, testLogs] = await Promise.all([
     getMembers(), s.list<Order>("orders"), s.list<AllocationRow>("allocations"), s.list("test_logs"),
   ]);
-  return NextResponse.json({ members, orders: orders.reverse(), allocations, testLogs: testLogs.reverse() });
+  const mode = { ai: aiMode(), storage: storeKind(), whatsapp: twilioConfigured() ? "twilio" : "simulated (/phones)" };
+  return NextResponse.json({ mode, members, orders: orders.reverse(), allocations, testLogs: testLogs.reverse() });
 }
 
 export async function POST(req: NextRequest) {
