@@ -2,6 +2,10 @@
 
 All notable changes to this project are recorded here, newest first.
 
+## README rewrite
+- README rewritten around the current idea: live links table, one-picture flow, why companies gift with us, the Amul model, what works vs what is simulated, setup.
+- docs/pivot.md updated with pledges, deposit checkout, the business case and the Amul model.
+
 ## Why companies + Amul model
 - Landing: "Why companies gift with us" (story, CSR/ESG impact, Proudly Emirati, easy ordering) and an Amul / White Revolution model card (EN + AR).
 - Heritage: "Inspired by Amul and India's White Revolution" section; fort photo in History; packing photo above "We are the bridge" (AI-generated illustrations).
