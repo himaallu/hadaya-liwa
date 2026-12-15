@@ -1,10 +1,11 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { Bubble, SendIcon, Typing } from "../WaParts";
+import Hadi from "../Hadi";
 
 type Msg = { from: "me" | "bot"; text: string; at: string };
 const GREETING =
-  "Marhaba! I can put together corporate gift boxes from Al Dhafra producers.\nHow many boxes do you need?\n\nمرحباً! نجهّز لكم علب هدايا للشركات من منتجي الظفرة.\nكم علبة تحتاجون؟";
+  "Marhaba, I'm Hadi! I can put together corporate gift boxes from Al Dhafra producers.\nHow many boxes do you need?\n\nمرحباً، أنا هادي! نجهّز لكم علب هدايا للشركات من منتجي الظفرة.\nكم علبة تحتاجون؟";
 const QUICK = ["250 Signature boxes", "Our budget is AED 100 per box", "نحتاج 150 علبة هدايا", "new order"];
 
 export default function Home() {
@@ -53,9 +54,9 @@ export default function Home() {
   return (
     <div className="wa-app">
       <header className="wa-header">
-        <div className="wa-avatar">🎁</div>
+        <div className="wa-avatar hadi-av"><Hadi variant="head" /></div>
         <div className="wa-title">
-          <b>Hadaya Liwa · هدايا ليوا</b>
+          <b>Hadi · Hadaya Liwa</b>
           <small>{busy ? "typing…" : "Al Dhafra gift cooperative"}</small>
         </div>
         <div className="wa-menu">

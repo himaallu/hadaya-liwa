@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { Bubble } from "../WaParts";
+import Hadi from "../Hadi";
 
 type Msg = { id: string; at: string; direction: "to-phone" | "from-phone"; body: string };
 type Phone = { id: string; nameEn: string; nameAr: string; phone: string; messages: Msg[] };
@@ -12,9 +13,9 @@ function PhoneScreen({ p, busy, onReply }: { p: Phone; busy: boolean; onReply: (
     <div className="phone-frame">
       <div className="wa-app">
         <header className="wa-header">
-          <div className="wa-avatar">🎁</div>
+          <div className="wa-avatar hadi-av"><Hadi variant="head" /></div>
           <div className="wa-title">
-            <b>Hadaya Liwa</b>
+            <b>Hadi · Hadaya Liwa</b>
             <small>{p.nameEn} · {p.phone}</small>
           </div>
         </header>

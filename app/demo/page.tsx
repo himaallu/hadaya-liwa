@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Bubble, SendIcon, Typing } from "../WaParts";
+import Hadi from "../Hadi";
 
 type ChatMsg = { from: "me" | "bot"; text: string; at: string };
 type PhoneMsg = { id: string; at: string; direction: "to-phone" | "from-phone"; body: string };
@@ -151,8 +152,8 @@ export default function Demo() {
         <div className="phone-frame demo-tall">
           <div className="wa-app">
             <header className="wa-header">
-              <div className="wa-avatar">🎁</div>
-              <div className="wa-title"><b>Hadaya Liwa · هدايا ليوا</b><small>{typing ? "typing…" : "Al Dhafra gift cooperative"}</small></div>
+              <div className="wa-avatar hadi-av"><Hadi variant="head" /></div>
+              <div className="wa-title"><b>Hadi · Hadaya Liwa</b><small>{typing ? "typing…" : "Al Dhafra gift cooperative"}</small></div>
             </header>
             <div className="wa-body">
               <div className="wa-notice">🔒 Pilot: payments, VAT and deposits are simulated.</div>
