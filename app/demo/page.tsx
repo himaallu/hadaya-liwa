@@ -143,7 +143,7 @@ export default function Demo() {
           )}
           {step > 0 && step < STEPS.length - 1 && <button className="ghost" onClick={start} disabled={running}>↺ Restart</button>}
         </div>
-        <p className="demo-foot">Live app, dummy data. <a href="/">Try the buyer chat yourself</a> · <a href="/phones">Producer phones</a></p>
+        <p className="demo-foot">Live app, dummy data. <a href="/">Home</a> · <a href="/chat">Try the buyer chat yourself</a> · <a href="/phones">Producer phones</a></p>
       </section>
 
       <section className="demo-buyer">

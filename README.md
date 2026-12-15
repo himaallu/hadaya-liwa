@@ -4,7 +4,7 @@
 
 > **Pivot, 15 Dec 2026.** Our Round 2 submission was **Wasl**, a WhatsApp + NFC/QR link between festival visitors and vendors. About 45 Tatweer teams built similar post-festival reorder tools, so we pivoted to **Hadaya Liwa**: Al Dhafra producers jointly fill corporate gift orders (Ramadan, Eid, National Day) as a cooperative. Same mission (lasting income after visitors leave), bigger repeat buyers. Carried over: WhatsApp-first and bilingual. Details: [docs/pivot.md](docs/pivot.md). The Wasl plan is kept for the record in [docs/plan.md](docs/plan.md).
 
-**Live app:** https://hadaya-liwa.vercel.app · **Guided demo at [`/demo`](https://hadaya-liwa.vercel.app/demo)** · Buyer chat at `/` · Producer phones (simulated) at `/phones` · Admin at `/admin` · Tester log at `/test-log`
+**Live app:** https://hadaya-liwa.vercel.app (landing page linking everything) · **Guided demo at [`/demo`](https://hadaya-liwa.vercel.app/demo)** · Buyer chat at `/chat` · Producer phones (simulated) at `/phones` · Admin at `/admin` · Tester log at `/test-log`
 
 ## Demo mode (current deployment)
 
@@ -20,14 +20,14 @@ The live app runs with **no third-party keys and dummy data**:
 **Guided walkthrough:** open https://hadaya-liwa.vercel.app/demo on a laptop and press **Auto-play** (or **Next** step by step). It plays a full order on the live app: a buyer orders 250 Signature boxes, gets the quote, confirms, the four producers receive their shares, three accept and one declines, and the dashboard updates. Each run restores member stock first, so the split is always 107 / 71 / 53 / 19. Good for the demo video.
 
 **How to test with 2 people (phone browsers):**
-1. Buyer opens https://hadaya-liwa.vercel.app and orders, for example "250 Signature boxes", "28 December", "Abu Dhabi", "Test Company", then "yes".
+1. Buyer opens https://hadaya-liwa.vercel.app/chat and orders, for example "250 Signature boxes", "28 December", "Abu Dhabi", "Test Company", then "yes".
 2. Producer opens https://hadaya-liwa.vercel.app/phones, sees their share arrive and taps **1 · Accept** or **2 · Decline**.
 3. Anyone with the admin password opens `/admin` and sees the order, each share and its status (refreshes every 5 s).
 4. Each tester fills in `/test-log`.
 
 ## What it does
 
-1. A company buyer messages the Hadaya Liwa WhatsApp number (or uses the web chat at `/`).
+1. A company buyer messages the Hadaya Liwa WhatsApp number (or uses the web chat at `/chat`).
 2. The assistant asks, one at a time: number of boxes, tier or per-box budget, deliver-by date, city, company.
 3. It prices the order with the cooperative's rules and shows the quote. Every number comes from the pricing tool, never from the AI.
 4. The buyer confirms. The order is split between member producers in proportion to their stock; leftover boxes go to the member with the lowest season earnings.
@@ -94,7 +94,8 @@ lib/scripted-agent.ts  Demo-mode assistant used when no GEMINI_API_KEY is set
 lib/orders.ts        Quotes, orders, allocations, producer 1/2 replies
 lib/store.ts         Document store: Supabase, else Vercel Blob, else in-memory (local dev)
 lib/whatsapp.ts      Twilio WhatsApp sender
-app/page.tsx         Web chat (same agent as WhatsApp)
+app/page.tsx         Landing page: story, how it works, gift boxes, worked example, links to every page
+app/chat             Web chat, WhatsApp style (same agent as WhatsApp)
 app/api/whatsapp     Twilio webhook: signature check, duplicate MessageSid ignored
 app/demo             Guided walkthrough (auto-play) for pitches and the demo video
 app/phones           Simulated producer WhatsApp (demo mode)
