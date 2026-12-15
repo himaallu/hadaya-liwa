@@ -1,0 +1,192 @@
+import Link from "next/link";
+import CraftArt from "./CraftArt";
+import Hadi from "./Hadi";
+import LiwaScene from "./LiwaScene";
+import Reveal from "./Reveal";
+import SaduBand from "./SaduBand";
+import { Lang, SiteFooter, SiteNav } from "./SiteChrome";
+import "./landing.css";
+import { FAMILIES } from "@/lib/families";
+import { allocate, memberShareAed, price, TIERS } from "@/lib/rules";
+import { SEED_MEMBERS } from "@/lib/seed";
+
+const aed = (n: number, dp = 0) => n.toLocaleString("en", { minimumFractionDigits: dp, maximumFractionDigits: dp });
+
+// Worked example, computed by the same rules the assistant uses.
+const EX_QTY = 250;
+const ex = price(EX_QTY, "signature");
+const exSplit = allocate(EX_QTY, SEED_MEMBERS).map((a) => {
+  const m = SEED_MEMBERS.find((x) => x.id === a.memberId)!;
+  return { ...a, m, f: FAMILIES.find((f) => f.memberId === a.memberId)!, share: memberShareAed(a.boxes, ex) };
+});
+
+const T = {
+  en: {
+    tag: "Corporate gifts from Al Dhafra",
+    h1a: "Gifts made by", h1b: "the families of Al Dhafra",
+    one: "Order corporate gift boxes on WhatsApp, and we share the work between Al Dhafra families who make them by hand.",
+    sub: "اطلبوا هدايا شركتكم عبر واتساب، ونوزّع العمل على أسر الظفرة التي تصنعها يدوياً", subLang: "ar",
+    order: "Order from Hadi", demo: "Watch the 1-minute demo →",
+    bubbleT: "Marhaba, I'm Hadi.", bubble: "Tell me how many gift boxes your company needs, and I'll have the families of Al Dhafra make them.",
+    bubbleSub: "مرحباً، أنا هادي. أخبروني كم علبة هدايا تحتاجون.", bubbleSubLang: "ar",
+    st1: "Khalas dates from Liwa groves.", st2: " Sadu woven on a ground loom. ", st3: "Bakhoor and Sidr honey from the desert.", st4: " Every box is made by hand, and every order becomes a season's work for a family.",
+    howTag: "How it works", howA: "From one message", howB: " to four families",
+    flow: [["🏢", "Company", "Messages Hadi on WhatsApp", "buyer"], ["🐪", "Hadi", "Quotes from fixed prices", "hadi"], ["💳", "Deposit", "30% paid by link", "buyer"], ["🌴", "Families", "Each pledges what they can make", "fam"], ["🎁", "Delivered", "Handmade boxes, on the date", "fam"]],
+    loop: <>A family can&apos;t make all its boxes? The rest go out as <b>open demand</b> and the other families pledge them.</>,
+    steps: [
+      ["Message Hadi", "On WhatsApp, in Arabic or English. Tell him how many boxes, which box or your budget, the date, the city and your company."],
+      ["Get your quote", "Fixed prices per box, 5% off from 200 boxes and 8% from 500, plus VAT. Confirm and pay a 30% deposit to start."],
+      ["The families say what they can make", "Your order goes out to the families on WhatsApp. Each replies with how many boxes they can make, and anything left is offered to the others."],
+      ["Boxes made by hand, delivered", "Dates, Sadu, bakhoor and honey are packed in Al Dhafra and delivered by your date. The balance is due on delivery."],
+    ],
+    chat: ["We need 250 Signature boxes for National Day", "Lovely. What date should they arrive?", "28 December, Abu Dhabi", `Total AED ${aed(ex.totalAed, 2)} with ${ex.discountPct}% off and VAT. Shall I confirm?`],
+    boxTag: "Gift boxes", boxA: "Three boxes,", boxB: " fixed prices",
+    rules: ["5% off from 200 boxes", "8% off from 500", "5% VAT", "30% deposit", "at least 7 days' notice"],
+    famTag: "The families", famA: "One order,", famB: " four families",
+    famLead: `An order of ${EX_QTY} Signature boxes (AED ${aed(ex.totalAed, 2)}) is offered to the families by how much each has ready. Each replies with how many they can make, and any boxes left are offered to the others.`,
+    boxes: "boxes", meet: "Meet the families →",
+    endTag: "Ramadan · Eid · National Day", endA: "Ready to", endB: " order?", endLead: "Hadi takes your order in about two minutes, in Arabic or English.",
+  },
+  ar: {
+    tag: "هدايا الشركات من الظفرة",
+    h1a: "هدايا تصنعها", h1b: "أسر الظفرة",
+    one: "اطلبوا علب هدايا شركتكم عبر واتساب، ونوزّع العمل على أسر الظفرة التي تصنعها يدوياً.",
+    sub: "Gifts made by the families of Al Dhafra", subLang: "en",
+    order: "اطلب من هادي", demo: "← شاهد العرض في دقيقة",
+    bubbleT: "مرحباً، أنا هادي.", bubble: "أخبروني كم علبة هدايا تحتاج شركتكم، وستصنعها لكم أسر الظفرة.",
+    bubbleSub: "Marhaba, I'm Hadi.", bubbleSubLang: "en",
+    st1: "تمور خلاص من بساتين ليوا.", st2: " سدو منسوج على النول الأرضي. ", st3: "بخور وعسل سدر من الصحراء.", st4: " كل علبة مصنوعة يدوياً، وكل طلب يصبح موسم عمل لأسرة.",
+    howTag: "كيف نعمل", howA: "من رسالة واحدة", howB: " إلى أربع أسر",
+    flow: [["🏢", "الشركة", "تراسل هادي عبر واتساب", "buyer"], ["🐪", "هادي", "يسعّر بأسعار ثابتة", "hadi"], ["💳", "العربون", "30% تُدفع عبر رابط", "buyer"], ["🌴", "الأسر", "كل أسرة تتعهد بما تستطيع", "fam"], ["🎁", "التسليم", "علب يدوية في موعدها", "fam"]],
+    loop: <>أسرة لا تستطيع تجهيز كل علبها؟ نعرض الباقي <b>طلباً متاحاً</b> وتتعهد به الأسر الأخرى.</>,
+    steps: [
+      ["راسلوا هادي", "عبر واتساب بالعربية أو الإنجليزية. أخبروه بعدد العلب، ونوع العلبة أو ميزانيتكم، والتاريخ، والمدينة، واسم الشركة."],
+      ["استلموا عرض السعر", "أسعار ثابتة للعلبة، خصم 5% من 200 علبة و8% من 500، مع ضريبة القيمة المضافة. أكّدوا وادفعوا عربوناً 30% للبدء."],
+      ["الأسر تحدد ما تستطيع صنعه", "يصل طلبكم إلى الأسر عبر واتساب. ترد كل أسرة بعدد العلب الذي تستطيع تجهيزه، ويُعرض الباقي على الأسر الأخرى."],
+      ["علب يدوية تصلكم", "تُعبأ التمور والسدو والبخور والعسل في الظفرة وتصلكم في موعدكم. يُدفع الباقي عند التسليم."],
+    ],
+    chat: ["نحتاج 250 علبة مميزة لليوم الوطني", "جميل. متى تريدون التسليم؟", "28 ديسمبر، أبوظبي", `المجموع ${aed(ex.totalAed, 2)} درهم مع خصم ${ex.discountPct}% والضريبة. هل أؤكد الطلب؟`],
+    boxTag: "علب الهدايا", boxA: "ثلاث علب،", boxB: " بأسعار ثابتة",
+    rules: ["خصم 5% من 200 علبة", "خصم 8% من 500", "ضريبة 5%", "عربون 30%", "إشعار قبل 7 أيام على الأقل"],
+    famTag: "الأسر", famA: "طلب واحد،", famB: " أربع أسر",
+    famLead: `طلب من ${EX_QTY} علبة مميزة (${aed(ex.totalAed, 2)} درهم) يُعرض على الأسر حسب ما لدى كل منها. ترد كل أسرة بعدد ما تستطيع صنعه، ويُعرض الباقي على الأسر الأخرى.`,
+    boxes: "علبة", meet: "← تعرّفوا على الأسر",
+    endTag: "رمضان · العيد · اليوم الوطني", endA: "جاهزون", endB: " للطلب؟", endLead: "يأخذ هادي طلبكم في دقيقتين تقريباً، بالعربية أو الإنجليزية.",
+  },
+} as const;
+
+export default function LandingView({ lang }: { lang: Lang }) {
+  const t = T[lang];
+  const ar = lang === "ar";
+  const fam = ar ? "/ar/families" : "/families";
+  return (
+    <div className="lx" dir={ar ? "rtl" : "ltr"} lang={lang}>
+      <SiteNav lang={lang} path={ar ? "/ar" : "/"} />
+
+      <header className="lx-hero">
+        <Reveal><span className="tag">{t.tag}</span></Reveal>
+        <Reveal delay={80}><h1 className="display"><span className="fade">{t.h1a}</span> {t.h1b}</h1></Reveal>
+        <Reveal delay={120}><p className="lx-oneliner">{t.one}</p></Reveal>
+        <Reveal delay={160}><p className="lx-ar" dir={ar ? "ltr" : "rtl"} lang={t.subLang}>{t.sub}</p></Reveal>
+        <Reveal delay={220}>
+          <div className="lx-cta">
+            <Link href="/chat" className="lx-pill lg">{t.order}</Link>
+            <Link href="/demo" className="lx-link">{t.demo}</Link>
+          </div>
+        </Reveal>
+        <Reveal delay={300} className="lx-hero-stage">
+          <div className="lx-bubble">
+            <b>{t.bubbleT}</b>
+            <span>{t.bubble}</span>
+            <span dir={ar ? "ltr" : "rtl"} lang={t.bubbleSubLang} className="lx-bubble-ar">{t.bubbleSub}</span>
+          </div>
+          <Hadi className="lx-hadi" />
+        </Reveal>
+        <LiwaScene className="lx-hero-scene" />
+      </header>
+      <SaduBand />
+
+      <section className="lx-statement">
+        <Reveal><p className="display-md"><span className="fade">{t.st1}</span>{t.st2}<span className="fade">{t.st3}</span>{t.st4}</p></Reveal>
+      </section>
+
+      <section className="lx-section" id="how">
+        <Reveal className="lx-head"><span className="tag">{t.howTag}</span><h2 className="display-sm"><span className="fade">{t.howA}</span>{t.howB}</h2></Reveal>
+        <Reveal className="lx-flow" delay={60}>
+          <ol>
+            {t.flow.map(([icon, title, d, kind], i) => (
+              <li key={title} className={kind}>
+                <span className="ico" aria-hidden>{icon}</span>
+                <b>{title}</b>
+                <small>{d}</small>
+                {i < t.flow.length - 1 && <span className="arrow" aria-hidden />}
+              </li>
+            ))}
+          </ol>
+          <p className="lx-flow-loop"><span aria-hidden>↺</span> {t.loop}</p>
+        </Reveal>
+        <div className="lx-how">
+          <ol className="lx-steps">
+            {t.steps.map(([title, d], i) => (
+              <Reveal as="li" key={title} delay={i * 90}>
+                <span className="num">0{i + 1}</span>
+                <div><b>{title}</b><p>{d}</p></div>
+              </Reveal>
+            ))}
+          </ol>
+          <Reveal className="lx-how-visual" delay={120}>
+            <div className="lx-mini-chat">
+              {t.chat.map((m, i) => <div key={i} className={`m ${i % 2 ? "in" : "out"}`}>{m}</div>)}
+            </div>
+            <div className="lx-mini-hadi"><Hadi variant="head" /></div>
+          </Reveal>
+        </div>
+      </section>
+
+      <section className="lx-section" id="boxes">
+        <Reveal className="lx-head center"><span className="tag">{t.boxTag}</span><h2 className="display-sm"><span className="fade">{t.boxA}</span>{t.boxB}</h2></Reveal>
+        <div className="lx-tiers">
+          {Object.values(TIERS).map((tier, i) => (
+            <Reveal key={tier.id} delay={i * 100} className={`lx-tier ${tier.id === "signature" ? "hi" : ""}`}>
+              <span className="lx-tier-name">{ar ? tier.nameAr : tier.nameEn} <span lang={ar ? "en" : "ar"}>{ar ? tier.nameEn : tier.nameAr}</span></span>
+              <span className="lx-tier-price" dir="ltr"><small>AED</small>{tier.priceAed}</span>
+              <p>{ar ? tier.contentsAr : tier.contentsEn}</p>
+              <p dir={ar ? "ltr" : "rtl"} lang={ar ? "en" : "ar"} className="ar">{ar ? tier.contentsEn : tier.contentsAr}</p>
+              {tier.id === "signature" && <span className="lx-tier-glow" />}
+            </Reveal>
+          ))}
+        </div>
+        <Reveal><p className="lx-rules">{t.rules.map((r, i) => <span key={r}>{i > 0 && <i />} {r}</span>)}</p></Reveal>
+      </section>
+
+      <section className="lx-section" id="families">
+        <Reveal className="lx-head"><span className="tag">{t.famTag}</span><h2 className="display-sm"><span className="fade">{t.famA}</span>{t.famB}</h2></Reveal>
+        <Reveal><p className="lx-lead">{t.famLead}</p></Reveal>
+        <div className="lx-split">
+          {exSplit.map((a, i) => (
+            <Reveal key={a.memberId} delay={i * 80} className="lx-split-row">
+              <Link href={`${fam}#${a.memberId}`} className="who">
+                <CraftArt craft={a.f.craft} className="who-art" />
+                <span><b>{ar ? a.m.nameAr : a.m.nameEn}</b><small>{ar ? a.f.placeAr : a.f.placeEn} · {ar ? a.m.productAr : a.m.productEn}</small></span>
+              </Link>
+              <span className="bar"><i style={{ width: `${(a.boxes / exSplit[0].boxes) * 100}%` }} /></span>
+              <span className="n"><b>{a.boxes}</b> {t.boxes}</span>
+              <span className="aed" dir="ltr">AED {aed(a.share, 2)}</span>
+            </Reveal>
+          ))}
+        </div>
+        <Reveal><div className="lx-cta left"><Link href={fam} className="lx-link">{t.meet}</Link></div></Reveal>
+      </section>
+
+      <section className="lx-final">
+        <Reveal><span className="tag">{t.endTag}</span></Reveal>
+        <Reveal delay={80}><h2 className="display"><span className="fade">{t.endA}</span>{t.endB}</h2></Reveal>
+        <Reveal delay={140}><p className="lx-lead center">{t.endLead}</p></Reveal>
+        <Reveal delay={200}><div className="lx-cta center"><Link href="/chat" className="lx-pill lg">{t.order}</Link><Link href={fam} className="lx-link">{t.meet}</Link></div></Reveal>
+        <div className="lx-final-hadi"><Hadi variant="head" /></div>
+      </section>
+
+      <SiteFooter lang={lang} />
+    </div>
+  );
+}

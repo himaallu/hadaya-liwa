@@ -5,6 +5,7 @@ All notable changes to this project are recorded here, newest first.
 ## 15 Dec 2026
 
 ### Added (tester feedback)
+- Arabic version of the landing and families pages at `/ar` and `/ar/families` (right-to-left, IBM Plex Sans Arabic), with an English / عربي switch in the menu.
 - The guided demo uses the scripted assistant (same rules and prices, no AI tokens) and plays faster. The buyer chat still uses Gemini.
 - One-line summary under the landing headline, and a flow diagram in How it works.
 - **Pledges and open demand.** Families reply 1 (take the whole share), 2 (decline) or a number of boxes they can make. Boxes not taken go back to their stock and out to the other families on WhatsApp as open demand; a family replies with how many they can add. Dashboard and demo show pledged vs offered, extras and open boxes.
