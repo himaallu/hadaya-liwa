@@ -63,6 +63,7 @@ export default function Home() {
           {menu && (
             <div className="wa-menu-list" onMouseLeave={() => setMenu(false)}>
               <button onClick={newOrder}>New order · طلب جديد</button>
+              <a href="/demo">Guided demo walkthrough</a>
               <a href="/phones">Producer phones (demo)</a>
               <a href="/test-log">Tester feedback form</a>
               <a href="/admin">Admin</a>

@@ -4,7 +4,7 @@
 
 > **Pivot, 15 Dec 2026.** Our Round 2 submission was **Wasl**, a WhatsApp + NFC/QR link between festival visitors and vendors. About 45 Tatweer teams built similar post-festival reorder tools, so we pivoted to **Hadaya Liwa**: Al Dhafra producers jointly fill corporate gift orders (Ramadan, Eid, National Day) as a cooperative. Same mission (lasting income after visitors leave), bigger repeat buyers. Carried over: WhatsApp-first and bilingual. Details: [docs/pivot.md](docs/pivot.md). The Wasl plan is kept for the record in [docs/plan.md](docs/plan.md).
 
-**Live app:** https://hadaya-liwa.vercel.app · Buyer chat at `/` · Producer phones (simulated) at `/phones` · Admin at `/admin` · Tester log at `/test-log`
+**Live app:** https://hadaya-liwa.vercel.app · **Guided demo at [`/demo`](https://hadaya-liwa.vercel.app/demo)** · Buyer chat at `/` · Producer phones (simulated) at `/phones` · Admin at `/admin` · Tester log at `/test-log`
 
 ## Demo mode (current deployment)
 
@@ -16,6 +16,8 @@ The live app runs with **no third-party keys and dummy data**:
 | WhatsApp | Simulated: producer messages appear on 4 on-screen phones at `/phones`, where you tap 1 or 2 | Twilio WhatsApp Sandbox |
 | Storage | Vercel Blob in the project's own Vercel account (no outside key) | Supabase (`SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`) |
 | Members | 4 sample producers with demo numbers +971500000001 to 4 | Testers' real numbers, set in `/admin` |
+
+**Guided walkthrough:** open https://hadaya-liwa.vercel.app/demo on a laptop and press **Auto-play** (or **Next** step by step). It plays a full order on the live app: a buyer orders 250 Signature boxes, gets the quote, confirms, the four producers receive their shares, three accept and one declines, and the dashboard updates. Each run restores member stock first, so the split is always 107 / 71 / 53 / 19. Good for the demo video.
 
 **How to test with 2 people (phone browsers):**
 1. Buyer opens https://hadaya-liwa.vercel.app and orders, for example "250 Signature boxes", "28 December", "Abu Dhabi", "Test Company", then "yes".
@@ -94,6 +96,7 @@ lib/store.ts         Document store: Supabase, else Vercel Blob, else in-memory 
 lib/whatsapp.ts      Twilio WhatsApp sender
 app/page.tsx         Web chat (same agent as WhatsApp)
 app/api/whatsapp     Twilio webhook: signature check, duplicate MessageSid ignored
+app/demo             Guided walkthrough (auto-play) for pitches and the demo video
 app/phones           Simulated producer WhatsApp (demo mode)
 app/admin            Orders, allocations, member phones (password from ADMIN_PASSWORD)
 app/test-log         Tester log form: name, role, start/end, rating, quote, would-use

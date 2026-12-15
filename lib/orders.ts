@@ -188,12 +188,12 @@ export async function confirmOrder(quoteId: string, conversationId: string, chan
 }
 
 /** If `phone` belongs to a member with a pending allocation and `text` is 1 or 2, record it. */
-export async function handleProducerReply(phone: string, text: string): Promise<string | null> {
+export async function handleProducerReply(phone: string, text: string, orderRef?: string): Promise<string | null> {
   const choice = text.trim().replace("١", "1").replace("٢", "2");
   if (choice !== "1" && choice !== "2") return null;
   const p = normalizePhone(phone);
   const pending = (await store().list<AllocationRow>("allocations"))
-    .filter((a) => normalizePhone(a.phone) === p && a.status === "pending");
+    .filter((a) => normalizePhone(a.phone) === p && a.status === "pending" && (!orderRef || a.orderRef === orderRef));
   if (pending.length === 0) return null;
   const a = pending[0]; // oldest first
   await setAllocationStatus(a.id, choice === "1" ? "accepted" : "declined");
@@ -218,4 +218,26 @@ export async function resetDemoData() {
   const phones = new Map((await s.list<Member>("members")).map((m) => [m.id, m.phone]));
   for (const c of ["orders", "quotes", "allocations", "conversations", "outbox", "processed_messages", "members"]) await s.clear(c);
   for (const m of seedMembersWithEnvPhones()) await s.put("members", m.id, { ...m, phone: phones.get(m.id) || m.phone });
+}
+
+/** Demo walkthrough: put member stock back to the seed values so every run splits the same way. */
+export async function restockMembers() {
+  const s = store();
+  const current = await getMembers();
+  for (const seed of seedMembersWithEnvPhones()) {
+    const m = current.find((x) => x.id === seed.id);
+    await s.put("members", seed.id, { ...(m ?? seed), stockBoxes: seed.stockBoxes });
+  }
+}
+
+/** Public, read-only view of one order's shares for the demo walkthrough (dummy data only). */
+export async function orderStatus(ref: string) {
+  const s = store();
+  const order = (await s.list<Order>("orders")).find((o) => o.ref === ref);
+  if (!order) return null;
+  const allocs = (await s.list<AllocationRow>("allocations")).filter((a) => a.orderId === order.id);
+  return {
+    ref: order.ref, company: order.company, city: order.city, deliverBy: order.deliverBy, pricing: order.pricing,
+    shares: allocs.map((a) => ({ memberId: a.memberId, memberName: a.memberName, boxes: a.boxes, shareAed: a.shareAed, status: a.status })),
+  };
 }
