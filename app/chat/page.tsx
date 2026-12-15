@@ -35,7 +35,9 @@ export default function Home() {
     setText("");
     setBusy(true);
     try {
-      const r = await fetch("/api/chat", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ sessionId: sid, message: t }) });
+      const send = () => fetch("/api/chat", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ sessionId: sid, message: t }) });
+      let r = await send();
+      if (r.status >= 500) { await new Promise((ok) => setTimeout(ok, 1500)); r = await send(); } // AI briefly overloaded
       const j = await r.json();
       setMsgs((m) => [...m, { from: "bot", text: j.reply ?? j.error ?? "Error", at: new Date().toISOString() }]);
     } catch {

@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { chat } from "@/lib/agent";
 
-export const maxDuration = 60;
 
 export async function POST(req: NextRequest) {
   const { sessionId, message } = await req.json().catch(() => ({}));

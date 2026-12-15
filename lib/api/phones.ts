@@ -4,7 +4,6 @@ import { getMembers, handleProducerReply } from "@/lib/orders";
 import { store } from "@/lib/store";
 import { normalizePhone, OutboxMessage, recordSimulated } from "@/lib/whatsapp";
 
-export const dynamic = "force-dynamic";
 
 export async function GET() {
   const [members, outbox] = await Promise.all([getMembers(), store().list<OutboxMessage>("outbox")]);

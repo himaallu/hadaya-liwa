@@ -73,10 +73,16 @@ export default function Demo() {
     setChat((c) => [...c, { from: "me", text, at: new Date().toISOString() }]);
     setTyping(true);
     let reply = "";
-    try {
-      const r = await fetch("/api/chat", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ sessionId: sid.current, message: text }) });
-      reply = (await r.json()).reply ?? "Sorry, something went wrong.";
-    } catch { reply = "Network error."; }
+    // The AI can be briefly overloaded: retry the same message before showing an error.
+    for (let attempt = 0; attempt < 3 && !reply; attempt++) {
+      if (attempt) await sleep(1500);
+      try {
+        const r = await fetch("/api/chat", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ sessionId: sid.current, message: text }) });
+        const j = await r.json().catch(() => ({}));
+        if (r.ok && j.reply && !/something went wrong on our side/i.test(j.reply)) reply = j.reply;
+      } catch { /* retry */ }
+    }
+    if (!reply) reply = "Hadi is busy right now (the AI service is overloaded). Press Restart to try again.";
     setTyping(false);
     setChat((c) => [...c, { from: "bot", text: reply, at: new Date().toISOString() }]);
     const m = reply.match(/HL-\d{4}/);

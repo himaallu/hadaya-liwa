@@ -14,7 +14,7 @@ The live app runs with **no third-party keys and dummy data**:
 | --- | --- | --- |
 | Assistant | Scripted assistant (`lib/scripted-agent.ts`): asks the same five questions in English or Arabic and calls the same pricing functions | Google Gemini (`GEMINI_API_KEY`) with function calling |
 | WhatsApp | Simulated: producer messages appear on 4 on-screen phones at `/phones`, where you tap 1 or 2 | Twilio WhatsApp Sandbox |
-| Storage | Vercel Blob in the project's own Vercel account (no outside key) | Supabase (`SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`) |
+| Storage | Neon Postgres from the Vercel Marketplace (free; Vercel sets `DATABASE_URL`) | Supabase (`SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`) |
 | Members | 4 sample producers with demo numbers +971500000001 to 4 | Testers' real numbers, set in `/admin` |
 
 **Guided walkthrough:** open https://hadaya-liwa.vercel.app/demo on a laptop and press **Auto-play** (or **Next** step by step). It plays a full order on the live app: a buyer orders 250 Signature boxes, gets the quote, confirms, the four producers receive their shares, three accept and one declines, and the dashboard updates. Each run restores member stock first, so the split is always 107 / 71 / 53 / 19. Good for the demo video.
@@ -77,7 +77,7 @@ npm test                     # rules, order flow, webhook signature and dedupe
 npm run dev
 ```
 
-With no keys at all the app runs in demo mode. Locally it keeps data in memory; on Vercel, connect a Blob store (Storage → Create → Blob) and it uses that.
+With no keys at all the app runs in demo mode. Locally it keeps data in memory. On Vercel it needs a database, because each request can run on a different instance: add Neon (Storage → Create Database → Neon, free) and Vercel sets `DATABASE_URL`; the table is created on first use. Vercel Blob also works (`BLOB_READ_WRITE_TOKEN`), but the pages poll every few seconds and that uses up the Hobby plan's Blob operations quickly, so it is off by default when a database is present. If the store fails, the app falls back to memory rather than erroring.
 
 **Deploy:**
 1. Supabase: create a project, run [`supabase/schema.sql`](supabase/schema.sql) in the SQL editor, copy the project URL and service-role key.
@@ -92,7 +92,8 @@ lib/rules.ts         Pricing, delivery-date and allocation rules (pure, unit-tes
 lib/agent.ts         Gemini function-calling loop: create_quote, confirm_order; max 6 tool calls per turn
 lib/scripted-agent.ts  Demo-mode assistant used when no GEMINI_API_KEY is set
 lib/orders.ts        Quotes, orders, allocations, producer 1/2 replies
-lib/store.ts         Document store: Supabase, else Vercel Blob, else in-memory (local dev)
+lib/store.ts         Document store: Supabase, else Postgres (DATABASE_URL), else Vercel Blob, else in-memory
+lib/api/*.ts         API handlers, all served by app/api/[...route]/route.ts
 lib/whatsapp.ts      Twilio WhatsApp sender
 app/page.tsx         Landing page: story, how it works, gift boxes, worked example, links to every page
 app/chat             Web chat, WhatsApp style (same agent as WhatsApp)

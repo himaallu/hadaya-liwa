@@ -8,7 +8,9 @@ import { scriptedTurn, ScriptState } from "./scripted-agent";
 
 export const aiMode = () => (process.env.GEMINI_API_KEY ? "gemini" : "scripted-demo");
 
-export const MODEL = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
+export const MODEL = process.env.GEMINI_MODEL || "gemini-3.1-flash-lite";
+// Tried in order when the main model is overloaded (503) or unavailable.
+const BACKUP_MODELS = ["gemini-flash-lite-latest", "gemini-3.5-flash-lite"].filter((m) => m !== MODEL);
 export const MAX_TOOL_CALLS_PER_TURN = 6;
 
 const functionDeclarations: FunctionDeclaration[] = [
@@ -85,7 +87,7 @@ interface Conversation {
 }
 
 let _ai: GoogleGenAI | null = null;
-const ai = () => (_ai ??= new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY, apiVersion: "v1beta", httpOptions: { timeout: 25_000, retryOptions: { attempts: 3, initialDelay: 1, maxDelay: 4 } } }));
+const ai = () => (_ai ??= new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY, apiVersion: "v1beta", httpOptions: { timeout: 18_000, retryOptions: { attempts: 2, initialDelay: 1, maxDelay: 2 } } }));
 
 async function runTool(call: FunctionCall, conv: Conversation): Promise<Record<string, unknown>> {
   try {
@@ -113,6 +115,22 @@ async function runTool(call: FunctionCall, conv: Conversation): Promise<Record<s
 
 const RESET_WORDS = new Set(["reset", "restart", "new order", "طلب جديد", "ابدأ من جديد"]);
 const FALLBACK = "Sorry, something went wrong on our side. Please send your last message again.\nعذراً، حدث خطأ. أرسل رسالتك مرة أخرى من فضلك.";
+
+type GenArgs = Omit<Parameters<ReturnType<typeof ai>["models"]["generateContent"]>[0], "model">;
+async function generate(args: GenArgs) {
+  let lastErr: unknown;
+  for (const model of [MODEL, ...BACKUP_MODELS]) {
+    try {
+      return await ai().models.generateContent({ ...args, model });
+    } catch (e) {
+      lastErr = e;
+      const status = (e as { status?: number }).status;
+      console.warn(`[agent] ${model} failed (${status ?? "no status"}), trying next model`);
+      if (status && status < 500 && status !== 404 && status !== 429) throw e;
+    }
+  }
+  throw lastErr;
+}
 
 /** Handle one buyer message and return the reply text. */
 export async function chat(conversationId: string, channel: "web" | "whatsapp", userText: string): Promise<string> {
@@ -149,8 +167,7 @@ export async function chat(conversationId: string, channel: "web" | "whatsapp", 
 
   for (let round = 0; round < MAX_TOOL_CALLS_PER_TURN + 2; round++) {
     const limitHit = toolCalls >= MAX_TOOL_CALLS_PER_TURN;
-    const response = await ai().models.generateContent({
-      model: MODEL,
+    const response = await generate({
       contents,
       config: {
         systemInstruction,
