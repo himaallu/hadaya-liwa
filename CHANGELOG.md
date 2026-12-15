@@ -4,6 +4,19 @@ All notable changes to this project are recorded here, newest first.
 
 ## 15 Dec 2026
 
+### Added (tester feedback)
+- **Pledges and open demand.** Families reply 1 (take the whole share), 2 (decline) or a number of boxes they can make. Boxes not taken go back to their stock and out to the other families on WhatsApp as open demand; a family replies with how many they can add. Dashboard and demo show pledged vs offered, extras and open boxes.
+- **Deposit checkout** at `/pay/<order ref>`. Hadi sends the link after confirming; paying marks the order paid and tells the families to start. It is a demo checkout: no money moves and no card details are collected.
+- **Families page** (`/families`): illustrated profiles of the four sample families, linked from the landing page.
+- Al Dhafra imagery: Liwa dunes, date palms, a fort and a camel caravan in the hero; woven Sadu bands; craft illustrations.
+- Back button in the chat header.
+
+### Fixed
+- Hadi changed years the buyer typed (2030-12-23 became 2026-12-23). Dates are now parsed in code and handed to the model with the year; dates under 7 days or more than a year ahead are refused straight away.
+
+### Changed
+- Landing page copy written for buyers. Removed the "Five ways in" and "What's real today" sections; pilot links moved to the footer.
+
 ### Fixed
 - **Guided demo autoplay failed with "Sorry, something went wrong".** Vercel suspended the Blob store after the Hobby plan's monthly operations ran out, so every save failed. Storage moved to Neon Postgres (`DATABASE_URL`), with an in-memory fallback if the store fails.
 - Gemini returned 503 (overloaded) on `gemini-3.5-flash-lite`. The main model is now `gemini-3.1-flash-lite`, with backup models tried in turn; the demo and chat retry a failed message.

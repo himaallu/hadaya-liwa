@@ -18,7 +18,7 @@ export async function POST(req: NextRequest) {
   if (!member || typeof text !== "string" || !text.trim()) return NextResponse.json({ error: "Bad request" }, { status: 400 });
   await recordSimulated(member.phone, "from-phone", text.trim().slice(0, 200));
   const ack = (await handleProducerReply(member.phone, text, typeof orderRef === "string" ? orderRef : undefined)) ??
-    "Reply 1 to accept or 2 to decline a pending share. / رد بـ 1 للقبول أو 2 للاعتذار.";
+    "Reply 1 to accept, 2 to decline, or the number of boxes you can make. / رد بـ 1 للقبول أو 2 للاعتذار أو بعدد العلب.";
   await recordSimulated(member.phone, "to-phone", ack);
   return NextResponse.json({ ok: true });
 }

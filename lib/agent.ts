@@ -3,8 +3,8 @@
 import { GoogleGenAI, FunctionCallingConfigMode, type Content, type FunctionCall, type FunctionDeclaration, type Part } from "@google/genai";
 import { store } from "./store";
 import { confirmOrder, createQuote, QuoteInput, todayUae } from "./orders";
-import { TIERS } from "./rules";
-import { scriptedTurn, ScriptState } from "./scripted-agent";
+import { checkDeliveryDate, MAX_LEAD_DAYS, MIN_LEAD_DAYS, TIERS } from "./rules";
+import { parseDate, scriptedTurn, ScriptState } from "./scripted-agent";
 
 export const aiMode = () => (process.env.GEMINI_API_KEY ? "gemini" : "scripted-demo");
 
@@ -61,9 +61,9 @@ function systemPrompt(today: string) {
 Today is ${today} (UAE). Delivery must be at least 7 days away: the earliest deliver-by date is ${addDays(today, 7)}. If the buyer asks for an earlier date, say so straight away and ask for a later one.
 
 Your job: take the buyer from first message to a confirmed order.
-1. Collect these five details, asking for ONE at a time, in this order unless the buyer already gave some: number of boxes; tier or per-box budget; deliver-by date; delivery city; company name. Don't re-ask for anything already given. Turn relative dates ("next Thursday", "before Eid") into a YYYY-MM-DD date and say which date you used.
+1. Collect these five details, asking for ONE at a time, in this order unless the buyer already gave some: number of boxes; tier or per-box budget; deliver-by date; delivery city; company name. Don't re-ask for anything already given. Turn relative dates ("next Thursday", "before Eid") into a YYYY-MM-DD date. Whenever the buyer gives a date, repeat it back in full with the year (for example "1 January 2027") before asking the next question. Keep the year exactly as the buyer wrote it; never change it to the current year. Orders are taken up to one year ahead.
 2. When you have all five, call create_quote. Present the result briefly: tier and contents, quantity, unit price, any discount, VAT, total, 30% deposit. Ask the buyer to confirm.
-3. Only after the buyer clearly confirms that quote, call confirm_order with its quote_id, then give them the order reference.
+3. Only after the buyer clearly confirms that quote, call confirm_order with its quote_id, then give them the order reference and the payment_link for the 30% deposit, written out in full on its own line.
 
 Box tiers (contents only; prices come from create_quote):
 ${tiers}
@@ -71,7 +71,7 @@ ${tiers}
 Rules:
 - Never state, estimate or calculate a price, discount, VAT, total, deposit or availability yourself. Every number you give must come from a tool result in this conversation. If asked about prices before you have a quote, say you'll price it once you have the details.
 - If a tool returns an error, explain it plainly and ask for what's needed to fix it (for example a later delivery date).
-- Payment, VAT invoicing and the deposit are simulated in this pilot; say so when you present a quote or confirm an order. Never ask for card or bank details.
+- The deposit is paid through payment_link (a demo checkout in this pilot). Never ask for card or bank details in the chat.
 - Reply in the language of the buyer's latest message: Arabic (Gulf-friendly Modern Standard Arabic) or English. In Arabic, address the buyer in the polite plural (تفضلون، ترغبون), never with gendered singular forms, since you don't know who is writing.
 - When presenting a quote, unitPriceAed is the price BEFORE the discount; if there is a discount, give unitPriceAfterDiscountAed as the discounted price.
 - Keep replies short and plain: this is a phone chat. No markdown: no headings, tables or **double asterisks**. Short lines and "- " bullets are fine.
@@ -132,6 +132,17 @@ async function generate(args: GenArgs) {
   throw lastErr;
 }
 
+/** Small models misread years ("2030-12-23" became 2026-12-23), so dates are parsed in code and handed over. */
+function dateHint(text: string) {
+  if (!/\d/.test(text)) return "";
+  const iso = parseDate(text, todayUae());
+  if (!iso) return "";
+  const check = checkDeliveryDate(iso, todayUae());
+  return check.ok
+    ? `\nThe buyer's latest message gives the date ${iso} (parsed by code). Use exactly ${iso} as deliver_by, including its year, and repeat it back to the buyer.`
+    : `\nThe buyer's latest message gives the date ${iso} (parsed by code), which we can't accept: ${check.reason} Tell the buyer this now and ask for a date between ${addDays(todayUae(), MIN_LEAD_DAYS)} and ${addDays(todayUae(), MAX_LEAD_DAYS)}.`;
+}
+
 /** Handle one buyer message and return the reply text. */
 export async function chat(conversationId: string, channel: "web" | "whatsapp", userText: string): Promise<string> {
   const s = store();
@@ -161,7 +172,8 @@ export async function chat(conversationId: string, channel: "web" | "whatsapp", 
   const isArabic = /[\u0600-\u06FF]/.test(text);
   const systemInstruction =
     systemPrompt(todayUae()) +
-    `\n\nThe buyer's latest message is in ${isArabic ? "Arabic" : "English"}. Write your whole reply in ${isArabic ? "Arabic" : "English"}.`;
+    `\n\nThe buyer's latest message is in ${isArabic ? "Arabic" : "English"}. Write your whole reply in ${isArabic ? "Arabic" : "English"}.` +
+    dateHint(text);
   let toolCalls = 0;
   let reply = "";
 

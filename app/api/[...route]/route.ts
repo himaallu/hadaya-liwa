@@ -4,6 +4,7 @@ import { NextRequest, NextResponse } from "next/server";
 import * as admin from "@/lib/api/admin";
 import * as chat from "@/lib/api/chat";
 import * as demo from "@/lib/api/demo";
+import * as pay from "@/lib/api/pay";
 import * as phones from "@/lib/api/phones";
 import * as testLog from "@/lib/api/test-log";
 import * as whatsapp from "@/lib/api/whatsapp";
@@ -13,7 +14,7 @@ export const maxDuration = 60;
 
 type Handler = (req: NextRequest) => Promise<Response> | Response;
 type Mod = { GET?: Handler; POST?: Handler };
-const ROUTES: Record<string, Mod> = { admin, chat, demo, phones, "test-log": testLog, whatsapp } as Record<string, Mod>;
+const ROUTES: Record<string, Mod> = { admin, chat, demo, pay, phones, "test-log": testLog, whatsapp } as Record<string, Mod>;
 
 type Ctx = { params: Promise<{ route: string[] }> };
 async function dispatch(method: "GET" | "POST", req: NextRequest, ctx: Ctx) {

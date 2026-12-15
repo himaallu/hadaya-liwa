@@ -1,7 +1,12 @@
 import Link from "next/link";
+import CraftArt from "./CraftArt";
 import Hadi from "./Hadi";
+import LiwaScene from "./LiwaScene";
 import Reveal from "./Reveal";
+import SaduBand from "./SaduBand";
+import { SiteFooter, SiteNav } from "./SiteChrome";
 import "./landing.css";
+import { FAMILIES } from "@/lib/families";
 import { allocate, memberShareAed, price, TIERS } from "@/lib/rules";
 import { SEED_MEMBERS } from "@/lib/seed";
 
@@ -12,23 +17,14 @@ const EX_QTY = 250;
 const ex = price(EX_QTY, "signature");
 const exSplit = allocate(EX_QTY, SEED_MEMBERS).map((a) => {
   const m = SEED_MEMBERS.find((x) => x.id === a.memberId)!;
-  return { ...a, m, share: memberShareAed(a.boxes, ex) };
+  return { ...a, m, f: FAMILIES.find((f) => f.memberId === a.memberId)!, share: memberShareAed(a.boxes, ex) };
 });
-const lowest = [...SEED_MEMBERS].sort((a, b) => a.seasonEarningsAed - b.seasonEarningsAed)[0];
 
 const STEPS = [
-  { t: "A company messages Hadi", d: "On WhatsApp, in Arabic or English. Hadi asks for one detail at a time: boxes, tier or budget, date, city and company." },
-  { t: "Hadi quotes from fixed rules", d: "Tier price, volume discount, 5% VAT and a 30% deposit. Every number comes from the rules, never from guesswork." },
-  { t: "The order is shared out", d: "Boxes are split by each family's stock. Leftovers go to whoever has earned least this season." },
-  { t: "Each family replies 1 or 2", d: "Their share arrives on WhatsApp. Accepts and declines appear on the cooperative's dashboard as they happen." },
-];
-
-const PAGES = [
-  { href: "/demo", t: "Guided demo", d: "A full order in about a minute, on auto-play." },
-  { href: "/chat", t: "Order from Hadi", d: "Be the company buyer and place an order yourself." },
-  { href: "/phones", t: "Producer phones", d: "The four families' WhatsApp. Shares land here; tap 1 or 2." },
-  { href: "/admin", t: "Cooperative dashboard", d: "Orders, shares and replies, live. Password needed." },
-  { href: "/test-log", t: "Tester log", d: "Time taken, rating, a quote, and would they use it." },
+  { t: "Message Hadi", d: "On WhatsApp, in Arabic or English. Tell him how many boxes, which box or your budget, the date, the city and your company." },
+  { t: "Get your quote", d: "Fixed prices per box, 5% off from 200 boxes and 8% from 500, plus VAT. Confirm and pay a 30% deposit to start." },
+  { t: "The families say what they can make", d: "Your order goes out to the families on WhatsApp. Each replies with how many boxes they can make, and anything left is offered to the others." },
+  { t: "Boxes made by hand, delivered", d: "Dates, Sadu, bakhoor and honey are packed in Al Dhafra and delivered by your date. The balance is due on delivery." },
 ];
 
 function Tag({ children }: { children: React.ReactNode }) {
@@ -38,46 +34,38 @@ function Tag({ children }: { children: React.ReactNode }) {
 export default function Landing() {
   return (
     <div className="lx">
-      <nav className="lx-nav">
-        <Link href="/" className="lx-nav-brand">
-          <span className="lx-nav-avatar"><Hadi variant="head" /></span>
-          Hadaya Liwa
-        </Link>
-        <a href="#how">How it works</a>
-        <a href="#boxes">Boxes</a>
-        <a href="#try">Try it</a>
-        <Link href="/chat" className="lx-pill">Order now</Link>
-      </nav>
+      <SiteNav />
 
       {/* Hero */}
       <header className="lx-hero">
-        <span className="orb orb-a" /><span className="orb orb-b" />
-        <Reveal><Tag>Al Dhafra gift cooperative</Tag></Reveal>
+        <Reveal><Tag>Corporate gifts from Al Dhafra</Tag></Reveal>
         <Reveal delay={80}>
           <h1 className="display"><span className="fade">Gifts made by</span> the families of Al Dhafra</h1>
         </Reveal>
         <Reveal delay={160}><p className="lx-ar" dir="rtl" lang="ar">هدايا الشركات، تصنعها معاً أسر الظفرة</p></Reveal>
         <Reveal delay={220}>
           <div className="lx-cta">
-            <Link href="/demo" className="lx-pill lg">Watch the 1-minute demo</Link>
-            <Link href="/chat" className="lx-link">Order from Hadi →</Link>
+            <Link href="/chat" className="lx-pill lg">Order from Hadi</Link>
+            <Link href="/demo" className="lx-link">Watch the 1-minute demo →</Link>
           </div>
         </Reveal>
         <Reveal delay={300} className="lx-hero-stage">
           <div className="lx-bubble">
             <b>Marhaba, I&apos;m Hadi.</b>
-            <span>Tell me how many gift boxes your company needs. I&apos;ll price them and share the work between Al Dhafra families.</span>
+            <span>Tell me how many gift boxes your company needs, and I&apos;ll have the families of Al Dhafra make them.</span>
             <span dir="rtl" lang="ar" className="lx-bubble-ar">مرحباً، أنا هادي. أخبروني كم علبة هدايا تحتاجون.</span>
           </div>
           <Hadi className="lx-hadi" />
         </Reveal>
+        <LiwaScene className="lx-hero-scene" />
       </header>
+      <SaduBand />
 
       {/* Statement */}
       <section className="lx-statement">
         <Reveal>
           <p className="display-md">
-            <span className="fade">Festival visitors leave after a few weeks.</span> Companies give gifts every Ramadan, Eid and National Day. <span className="fade">Hadaya Liwa turns those orders into steady work for Al Dhafra&apos;s producers.</span>
+            <span className="fade">Khalas dates from Liwa groves.</span> Sadu woven on a ground loom. <span className="fade">Bakhoor and Sidr honey from the desert.</span> Every box is made by hand, and every order becomes a season&apos;s work for a family.
           </p>
         </Reveal>
       </section>
@@ -123,76 +111,41 @@ export default function Landing() {
         <Reveal><p className="lx-rules">5% off from 200 boxes <i /> 8% off from 500 <i /> 5% VAT <i /> 30% deposit <i /> at least 7 days&apos; notice</p></Reveal>
       </section>
 
-      {/* Fair split */}
-      <section className="lx-section" id="split">
-        <Reveal className="lx-head"><Tag>Fair split</Tag><h2 className="display-sm"><span className="fade">One order,</span> four families</h2></Reveal>
+      {/* The families */}
+      <section className="lx-section" id="families">
+        <Reveal className="lx-head"><Tag>The families</Tag><h2 className="display-sm"><span className="fade">One order,</span> four families</h2></Reveal>
         <Reveal>
           <p className="lx-lead">
-            {EX_QTY} Signature boxes come to <b>AED {aed(ex.totalAed, 2)}</b> with {ex.discountPct}% off and VAT. They are shared by stock,
-            and the two leftover boxes go to {lowest.nameEn}, who has earned least this season.
+            An order of {EX_QTY} Signature boxes (AED {aed(ex.totalAed, 2)}) is offered to the families by how much each has ready.
+            Each replies with how many they can make, and any boxes left are offered to the others.
           </p>
         </Reveal>
         <div className="lx-split">
           {exSplit.map((a, i) => (
             <Reveal key={a.memberId} delay={i * 80} className="lx-split-row">
-              <span className="who"><b>{a.m.nameEn}</b><small>{a.m.productEn}</small></span>
+              <Link href={`/families#${a.memberId}`} className="who">
+                <CraftArt craft={a.f.craft} className="who-art" />
+                <span><b>{a.m.nameEn}</b><small>{a.f.placeEn} · {a.m.productEn}</small></span>
+              </Link>
               <span className="bar"><i style={{ width: `${(a.boxes / exSplit[0].boxes) * 100}%` }} /></span>
               <span className="n"><b>{a.boxes}</b> boxes</span>
               <span className="aed">AED {aed(a.share, 2)}</span>
             </Reveal>
           ))}
         </div>
-      </section>
-
-      {/* Try it */}
-      <section className="lx-section" id="try">
-        <Reveal className="lx-head"><Tag>Try the pilot</Tag><h2 className="display-sm"><span className="fade">Five ways</span> in</h2></Reveal>
-        <ul className="lx-links">
-          {PAGES.map((p, i) => (
-            <Reveal as="li" key={p.href} delay={i * 60}>
-              <Link href={p.href}>
-                <span className="num">0{i + 1}</span>
-                <b>{p.t}</b>
-                <span className="d">{p.d}</span>
-                <span className="go">↗</span>
-              </Link>
-            </Reveal>
-          ))}
-        </ul>
-      </section>
-
-      {/* Real vs simulated */}
-      <section className="lx-section" id="pilot">
-        <Reveal className="lx-head"><Tag>Pilot</Tag><h2 className="display-sm"><span className="fade">What&apos;s real</span> today</h2></Reveal>
-        <div className="lx-real">
-          <Reveal>
-            <h3>Real</h3>
-            <p>Hadi, the ordering assistant, in Arabic and English. Pricing, discount, VAT, deposit and delivery-date rules. The split of every order across families. Orders, shares and replies on the dashboard.</p>
-          </Reveal>
-          <Reveal delay={100}>
-            <h3 className="sim">Simulated</h3>
-            <p>Payments, VAT invoices and deposits: no money is collected. WhatsApp delivery, shown on on-screen phones. The four families, their stock and earnings are sample data. Delivery is not handled.</p>
-          </Reveal>
-        </div>
+        <Reveal><div className="lx-cta left"><Link href="/families" className="lx-link">Meet the families →</Link></div></Reveal>
       </section>
 
       {/* Final call */}
       <section className="lx-final">
-        <span className="orb orb-c" />
-        <Reveal><Tag>Get started</Tag></Reveal>
+        <Reveal><Tag>Ramadan · Eid · National Day</Tag></Reveal>
         <Reveal delay={80}><h2 className="display"><span className="fade">Ready to</span> order?</h2></Reveal>
-        <Reveal delay={140}><p className="lx-lead center">Hadi is ready on the chat. It takes about two minutes.</p></Reveal>
-        <Reveal delay={200}><div className="lx-cta center"><Link href="/chat" className="lx-pill lg">Order from Hadi</Link><Link href="/demo" className="lx-link">Watch the demo →</Link></div></Reveal>
+        <Reveal delay={140}><p className="lx-lead center">Hadi takes your order in about two minutes, in Arabic or English.</p></Reveal>
+        <Reveal delay={200}><div className="lx-cta center"><Link href="/chat" className="lx-pill lg">Order from Hadi</Link><Link href="/families" className="lx-link">Meet the families →</Link></div></Reveal>
+        <div className="lx-final-hadi"><Hadi variant="head" /></div>
       </section>
 
-      <footer className="lx-footer">
-        <div className="lx-footer-brand"><span className="lx-nav-avatar"><Hadi variant="head" /></span><span>Hadaya Liwa · <span lang="ar">هدايا ليوا</span></span></div>
-        <p>Tatweer Hackathon Edition 2 · Track 2: Community · Riya Deepak Shet, Jayanta Prashar, Himasri Allu, Seifeldin Abdellatif</p>
-        <div className="lx-footer-links">
-          <Link href="/demo">Demo</Link><Link href="/chat">Chat</Link><Link href="/phones">Phones</Link><Link href="/admin">Admin</Link><Link href="/test-log">Tester log</Link>
-          <a href="https://github.com/riyashet-hds/al-dhafra-wasl">GitHub</a>
-        </div>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }
