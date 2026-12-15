@@ -1,37 +1,44 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { Bubble, SendIcon, Typing } from "./WaParts";
 
-type Msg = { from: "me" | "bot"; text: string };
+type Msg = { from: "me" | "bot"; text: string; at: string };
 const GREETING =
-  "Marhaba! I can put together corporate gift boxes from Al Dhafra producers.\nHow many boxes do you need?\n\nمرحباً! أجهّز لكم علب هدايا للشركات من منتجي الظفرة.\nكم علبة تحتاجون؟";
+  "Marhaba! I can put together corporate gift boxes from Al Dhafra producers.\nHow many boxes do you need?\n\nمرحباً! نجهّز لكم علب هدايا للشركات من منتجي الظفرة.\nكم علبة تحتاجون؟";
+const QUICK = ["250 Signature boxes", "Our budget is AED 100 per box", "نحتاج 150 علبة هدايا", "new order"];
 
 export default function Home() {
-  const [msgs, setMsgs] = useState<Msg[]>([{ from: "bot", text: GREETING }]);
+  const [msgs, setMsgs] = useState<Msg[]>([]);
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const [sid, setSid] = useState("");
+  const [menu, setMenu] = useState(false);
   const end = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     let id = localStorage.getItem("hadaya_sid");
     if (!id) { id = crypto.randomUUID(); localStorage.setItem("hadaya_sid", id); }
     setSid(id);
+    const saved = localStorage.getItem("hadaya_msgs_" + id);
+    setMsgs(saved ? JSON.parse(saved) : [{ from: "bot", text: GREETING, at: new Date().toISOString() }]);
   }, []);
-  useEffect(() => end.current?.scrollIntoView({ behavior: "smooth" }), [msgs]);
+  useEffect(() => {
+    if (sid && msgs.length) localStorage.setItem("hadaya_msgs_" + sid, JSON.stringify(msgs.slice(-80)));
+    end.current?.scrollIntoView({ behavior: "smooth" });
+  }, [msgs, sid]);
 
-  async function send(e: React.FormEvent) {
-    e.preventDefault();
-    const t = text.trim();
-    if (!t || busy) return;
-    setMsgs((m) => [...m, { from: "me", text: t }]);
+  async function send(raw: string) {
+    const t = raw.trim();
+    if (!t || busy || !sid) return;
+    setMsgs((m) => [...m, { from: "me", text: t, at: new Date().toISOString() }]);
     setText("");
     setBusy(true);
     try {
       const r = await fetch("/api/chat", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ sessionId: sid, message: t }) });
       const j = await r.json();
-      setMsgs((m) => [...m, { from: "bot", text: j.reply ?? j.error ?? "Error" }]);
+      setMsgs((m) => [...m, { from: "bot", text: j.reply ?? j.error ?? "Error", at: new Date().toISOString() }]);
     } catch {
-      setMsgs((m) => [...m, { from: "bot", text: "Network error, please try again. / خطأ في الشبكة، حاول مرة أخرى." }]);
+      setMsgs((m) => [...m, { from: "bot", text: "Network error, please try again. / خطأ في الشبكة، حاول مرة أخرى.", at: new Date().toISOString() }]);
     } finally { setBusy(false); }
   }
 
@@ -39,31 +46,50 @@ export default function Home() {
     const id = crypto.randomUUID();
     localStorage.setItem("hadaya_sid", id);
     setSid(id);
-    setMsgs([{ from: "bot", text: GREETING }]);
+    setMsgs([{ from: "bot", text: GREETING, at: new Date().toISOString() }]);
+    setMenu(false);
   }
 
-  const join = process.env.NEXT_PUBLIC_SANDBOX_JOIN;
-  const num = process.env.NEXT_PUBLIC_SANDBOX_NUMBER;
   return (
-    <main>
-      <h1>Hadaya Liwa · هدايا ليوا</h1>
-      <p className="sub">Corporate gift boxes for Ramadan, Eid and National Day, filled together by Al Dhafra producers.</p>
-      <div className="banner">
-        Pilot: payments, VAT invoices and deposits are <b>simulated</b>. No money is collected.
-        {join && num && (<> Prefer WhatsApp? Send <b>{join}</b> to <b>{num}</b>, then say hello.</>)}
-      </div>
-      <div className="chat">
-        {msgs.map((m, i) => (<div key={i} className={`msg ${m.from}`} dir="auto">{m.text}</div>))}
-        {busy && <div className="msg bot">…</div>}
+    <div className="wa-app">
+      <header className="wa-header">
+        <div className="wa-avatar">🎁</div>
+        <div className="wa-title">
+          <b>Hadaya Liwa · هدايا ليوا</b>
+          <small>{busy ? "typing…" : "Al Dhafra gift cooperative"}</small>
+        </div>
+        <div className="wa-menu">
+          <button aria-label="Menu" onClick={() => setMenu(!menu)}>⋮</button>
+          {menu && (
+            <div className="wa-menu-list" onMouseLeave={() => setMenu(false)}>
+              <button onClick={newOrder}>New order · طلب جديد</button>
+              <a href="/phones">Producer phones (demo)</a>
+              <a href="/test-log">Tester feedback form</a>
+              <a href="/admin">Admin</a>
+            </div>
+          )}
+        </div>
+      </header>
+
+      <div className="wa-body">
+        <div className="wa-day">Today</div>
+        <div className="wa-notice">🔒 Pilot: payments, VAT invoices and deposits are simulated. No money is collected.<br />تجربة: الدفع والفواتير والعربون محاكاة، ولا يُحصّل أي مبلغ.</div>
+        {msgs.map((m, i) => (
+          <Bubble key={i} out={m.from === "me"} first={i === 0 || msgs[i - 1].from !== m.from} text={m.text} at={m.at} read />
+        ))}
+        {busy && <Typing />}
         <div ref={end} />
       </div>
-      <form className="send" onSubmit={send}>
-        <input value={text} onChange={(e) => setText(e.target.value)} placeholder="Type a message / اكتب رسالة" dir="auto" />
-        <button disabled={busy || !sid}>Send</button>
+
+      {msgs.length <= 1 && (
+        <div className="wa-quick">{QUICK.map((q) => <button key={q} onClick={() => send(q)} dir="auto">{q}</button>)}</div>
+      )}
+      <form className="wa-footer" onSubmit={(e) => { e.preventDefault(); send(text); }}>
+        <div className="wa-input">
+          <input value={text} onChange={(e) => setText(e.target.value)} placeholder="Message · اكتب رسالة" dir="auto" enterKeyHint="send" />
+        </div>
+        <button className="wa-send" aria-label="Send" disabled={busy || !text.trim()}><SendIcon /></button>
       </form>
-      <p className="sub" style={{ marginTop: 12 }}>
-        <button className="ghost" onClick={newOrder}>New order</button> · <a href="/phones">Producer phones (demo)</a> · <a href="/test-log">Tester feedback form</a>
-      </p>
-    </main>
+    </div>
   );
 }

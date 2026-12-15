@@ -1,8 +1,39 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { Bubble } from "../WaParts";
 
 type Msg = { id: string; at: string; direction: "to-phone" | "from-phone"; body: string };
 type Phone = { id: string; nameEn: string; nameAr: string; phone: string; messages: Msg[] };
+
+function PhoneScreen({ p, busy, onReply }: { p: Phone; busy: boolean; onReply: (t: string) => void }) {
+  const end = useRef<HTMLDivElement>(null);
+  useEffect(() => { end.current?.scrollIntoView({ behavior: "smooth", block: "nearest" }); }, [p.messages.length]);
+  return (
+    <div className="phone-frame">
+      <div className="wa-app">
+        <header className="wa-header">
+          <div className="wa-avatar">🎁</div>
+          <div className="wa-title">
+            <b>Hadaya Liwa</b>
+            <small>{p.nameEn} · {p.phone}</small>
+          </div>
+        </header>
+        <div className="wa-body">
+          <div className="wa-notice">Simulated WhatsApp for {p.nameEn} ({p.nameAr}). Demo number.</div>
+          {p.messages.length === 0 && <div className="wa-day">No messages yet</div>}
+          {p.messages.map((m, i) => (
+            <Bubble key={m.id} out={m.direction === "from-phone"} first={i === 0 || p.messages[i - 1].direction !== m.direction} text={m.body} at={m.at} read />
+          ))}
+          <div ref={end} />
+        </div>
+        <div className="wa-reply-row">
+          <button disabled={busy} onClick={() => onReply("1")} style={{ background: "var(--wa-accent)" }}>1 · Accept · قبول</button>
+          <button disabled={busy} onClick={() => onReply("2")} style={{ background: "#ea0038" }}>2 · Decline · اعتذار</button>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export default function Phones() {
   const [phones, setPhones] = useState<Phone[]>([]);
@@ -18,28 +49,14 @@ export default function Phones() {
   }
 
   return (
-    <main className="wide">
-      <h1>Producer phones (simulated) · هواتف المنتجين</h1>
-      <p className="sub">Demo mode: no real WhatsApp. Each card is one cooperative member&apos;s WhatsApp. When a buyer confirms an order, each member&apos;s share arrives here; reply 1 to accept or 2 to decline. Refreshes every 4 s. <a href="/">Buyer chat</a> · <a href="/admin">Admin</a></p>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: 12 }}>
-        {phones.map((p) => (
-          <div key={p.id} style={{ background: "#fff", border: "1px solid var(--line)", borderRadius: 16, padding: 10, display: "flex", flexDirection: "column", minHeight: 360 }}>
-            <b>{p.nameEn}</b>
-            <small dir="rtl">{p.nameAr}</small>
-            <small style={{ color: "var(--muted)" }}>{p.phone} (demo number)</small>
-            <div className="chat" style={{ minHeight: 220, flex: 1, margin: "8px 0", padding: 8, overflowY: "auto", maxHeight: 420 }}>
-              {p.messages.length === 0 && <small className="sub">No messages yet.</small>}
-              {p.messages.map((m) => (
-                <div key={m.id} className={`msg ${m.direction === "from-phone" ? "me" : "bot"}`} dir="auto" style={{ fontSize: ".85rem" }}>{m.body}</div>
-              ))}
-            </div>
-            <div style={{ display: "flex", gap: 6 }}>
-              <button disabled={busy === p.id} onClick={() => reply(p.id, "1")} style={{ flex: 1 }}>1 · Accept / قبول</button>
-              <button disabled={busy === p.id} onClick={() => reply(p.id, "2")} style={{ flex: 1, background: "var(--bad)" }}>2 · Decline / اعتذار</button>
-            </div>
-          </div>
-        ))}
+    <div className="phones-page">
+      <div style={{ maxWidth: 1200, margin: "0 auto 10px" }}>
+        <h1>Producer phones (simulated) · هواتف المنتجين</h1>
+        <p className="sub" style={{ color: "#3b4a54" }}>Each phone is one cooperative member&apos;s WhatsApp. When a buyer confirms an order, the member&apos;s share arrives here: tap 1 to accept or 2 to decline. Refreshes every 4 s. <a href="/">Buyer chat</a> · <a href="/admin">Admin</a></p>
       </div>
-    </main>
+      <div className="phones-grid">
+        {phones.map((p) => <PhoneScreen key={p.id} p={p} busy={busy === p.id} onReply={(t) => reply(p.id, t)} />)}
+      </div>
+    </div>
   );
 }
