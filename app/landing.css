@@ -193,3 +193,31 @@
 .fam-facts dt { color: var(--mute); } .fam-facts dd { margin: 0; }
 .fam-note { font-size: .8rem; color: var(--mute); margin-top: 20px; }
 .lx-split .who { flex-direction: row !important; }
+
+/* one-line summary under the hero headline */
+.lx-oneliner { margin: 0; max-width: 640px; font-size: clamp(1.05rem, 1.6vw, 1.25rem); line-height: 1.5; color: #3f414a; }
+
+/* how it works: flow diagram */
+.lx-flow { margin: 0 0 56px; }
+.lx-flow ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 28px; }
+.lx-flow li { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; }
+.lx-flow .ico { width: 72px; height: 72px; border-radius: 50%; display: grid; place-items: center; font-size: 2rem; background: #fff; box-shadow: 0 12px 28px rgba(14,15,18,.07); margin-bottom: 6px; }
+.lx-flow .hadi .ico { background: #f6ead6; }
+.lx-flow .fam .ico { background: #eaf6dc; }
+.lx-flow b { font-family: var(--font-display); font-weight: 400; font-size: 1.05rem; }
+.lx-flow small { color: #6a6c76; font-size: .85rem; line-height: 1.4; max-width: 150px; }
+.lx-flow .arrow { position: absolute; top: 36px; left: calc(50% + 46px); width: calc(100% - 92px + 28px); height: 2px; background: repeating-linear-gradient(90deg, #b9bbc4 0 6px, transparent 6px 11px); }
+.lx-flow .arrow::after { content: ""; position: absolute; right: -2px; top: -4px; border: 5px solid transparent; border-left: 7px solid #b9bbc4; }
+.lx-flow-loop { margin: 26px auto 0; max-width: 620px; text-align: center; font-size: .92rem; color: #4a4c55; background: #fff; border-radius: 999px; padding: 10px 20px; box-shadow: 0 8px 20px rgba(14,15,18,.05); }
+.lx-flow-loop span { color: var(--accent); font-weight: 700; margin-right: 6px; }
+@media (max-width: 760px) {
+  .lx-flow ol { grid-template-columns: 1fr; gap: 22px; }
+  .lx-flow li { flex-direction: row; text-align: left; gap: 14px; }
+  .lx-flow .ico { width: 54px; height: 54px; font-size: 1.5rem; margin: 0; flex-shrink: 0; }
+  .lx-flow li > b { min-width: 80px; }
+  .lx-flow .arrow { top: 58px; left: 26px; width: 2px; height: 18px; background: repeating-linear-gradient(180deg, #b9bbc4 0 4px, transparent 4px 7px); }
+  .lx-flow .arrow::after { display: none; }
+  .lx-flow-loop { border-radius: 18px; }
+}
+.lx-flow-loop b { font-family: var(--font-body); font-weight: 600; font-size: inherit; }
+@media (max-width: 760px) { .lx-flow li > b { min-width: 96px; } }

@@ -27,6 +27,14 @@ const STEPS = [
   { t: "Boxes made by hand, delivered", d: "Dates, Sadu, bakhoor and honey are packed in Al Dhafra and delivered by your date. The balance is due on delivery." },
 ];
 
+const FLOW = [
+  { icon: "🏢", t: "Company", d: "Messages Hadi on WhatsApp", kind: "buyer" },
+  { icon: "🐪", t: "Hadi", d: "Quotes from fixed prices", kind: "hadi" },
+  { icon: "💳", t: "Deposit", d: "30% paid by link", kind: "buyer" },
+  { icon: "🌴", t: "Families", d: "Each pledges what they can make", kind: "fam" },
+  { icon: "🎁", t: "Delivered", d: "Handmade boxes, on the date", kind: "fam" },
+];
+
 function Tag({ children }: { children: React.ReactNode }) {
   return <span className="tag">{children}</span>;
 }
@@ -42,7 +50,10 @@ export default function Landing() {
         <Reveal delay={80}>
           <h1 className="display"><span className="fade">Gifts made by</span> the families of Al Dhafra</h1>
         </Reveal>
-        <Reveal delay={160}><p className="lx-ar" dir="rtl" lang="ar">هدايا الشركات، تصنعها معاً أسر الظفرة</p></Reveal>
+        <Reveal delay={120}>
+          <p className="lx-oneliner">Order corporate gift boxes on WhatsApp, and we share the work between Al Dhafra families who make them by hand.</p>
+        </Reveal>
+        <Reveal delay={160}><p className="lx-ar" dir="rtl" lang="ar">اطلبوا هدايا شركتكم عبر واتساب، ونوزّع العمل على أسر الظفرة التي تصنعها يدوياً</p></Reveal>
         <Reveal delay={220}>
           <div className="lx-cta">
             <Link href="/chat" className="lx-pill lg">Order from Hadi</Link>
@@ -73,6 +84,19 @@ export default function Landing() {
       {/* How it works */}
       <section className="lx-section" id="how">
         <Reveal className="lx-head"><Tag>How it works</Tag><h2 className="display-sm"><span className="fade">From one message</span> to four families</h2></Reveal>
+        <Reveal className="lx-flow" delay={60}>
+          <ol aria-label="How an order flows">
+            {FLOW.map((f, i) => (
+              <li key={f.t} className={f.kind}>
+                <span className="ico" aria-hidden>{f.icon}</span>
+                <b>{f.t}</b>
+                <small>{f.d}</small>
+                {i < FLOW.length - 1 && <span className="arrow" aria-hidden />}
+              </li>
+            ))}
+          </ol>
+          <p className="lx-flow-loop"><span aria-hidden>↺</span> A family can&apos;t make all its boxes? The rest go out as <b>open demand</b> and the other families pledge them.</p>
+        </Reveal>
         <div className="lx-how">
           <ol className="lx-steps">
             {STEPS.map((s, i) => (

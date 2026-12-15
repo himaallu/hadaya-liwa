@@ -73,27 +73,30 @@ export default function Demo() {
   useEffect(() => { refresh(); const t = setInterval(refresh, 3000); return () => clearInterval(t); }, [refresh]);
 
   async function buyerSays(text: string) {
-    for (let i = 1; i <= text.length; i++) { setDraft(text.slice(0, i)); await sleep(28); }
-    await sleep(250);
+    for (let i = 1; i <= text.length; i++) { setDraft(text.slice(0, i)); await sleep(14); }
+    await sleep(150);
     setDraft("");
     setChat((c) => [...c, { from: "me", text, at: new Date().toISOString() }]);
     setTyping(true);
+    const typingSince = Date.now();
     let reply = "";
     // The AI can be briefly overloaded: retry the same message before showing an error.
     for (let attempt = 0; attempt < 3 && !reply; attempt++) {
       if (attempt) await sleep(1500);
       try {
-        const r = await fetch("/api/chat", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ sessionId: sid.current, message: text }) });
+        const r = await fetch("/api/chat", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ sessionId: sid.current, message: text, demo: true }) });
         const j = await r.json().catch(() => ({}));
         if (r.ok && j.reply && !/something went wrong on our side/i.test(j.reply)) reply = j.reply;
       } catch { /* retry */ }
     }
-    if (!reply) reply = "Hadi is busy right now (the AI service is overloaded). Press Restart to try again.";
+    if (!reply) reply = "Hadi is busy right now. Press Restart to try again.";
+    // Scripted replies are instant: show the typing dots briefly so it still reads like a chat.
+    await sleep(Math.max(0, 600 - (Date.now() - typingSince)));
     setTyping(false);
     setChat((c) => [...c, { from: "bot", text: reply, at: new Date().toISOString() }]);
     const m = reply.match(/HL-\d{4}/);
     if (m) ref.current = m[0];
-    await sleep(700);
+    await sleep(400);
   }
 
   async function runStep(i: number) {
@@ -101,7 +104,7 @@ export default function Demo() {
     setRunning(true);
     try {
       if (s.kind === "buyer") for (const line of s.say) await buyerSays(line);
-      if (s.kind === "wait-phones") { for (let k = 0; k < 6 && !ref.current; k++) await sleep(1000); await refresh(); await sleep(1200); }
+      if (s.kind === "wait-phones") { for (let k = 0; k < 6 && !ref.current; k++) await sleep(500); await refresh(); await sleep(700); }
       if (s.kind === "pay" && ref.current) {
         await sleep(600);
         const r = await fetch("/api/pay", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ref: ref.current, method: "card" }) });
@@ -110,13 +113,13 @@ export default function Demo() {
         await sleep(700);
         setChat((c) => [...c, { from: "bot", text: `Deposit received, thank you! Receipt ${j.receipt ?? ""}.\nThe families on ${ref.current} have been told to start making your boxes.\nوصل العربون، شكراً لكم!`, at: new Date().toISOString() }]);
         await refresh();
-        await sleep(900);
+        await sleep(500);
       }
       if (s.kind === "producers") {
         for (const [memberId, text] of s.replies) {
           await fetch("/api/phones", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ memberId, text, orderRef: ref.current || undefined }) });
           await refresh();
-          await sleep(900);
+          await sleep(500);
         }
       }
     } finally { setRunning(false); }
@@ -143,7 +146,7 @@ export default function Demo() {
   useEffect(() => {
     if (!auto || running) return;
     if (step >= STEPS.length - 1) { setAuto(false); return; }
-    const t = setTimeout(next, step === 0 ? 3500 : 2500);
+    const t = setTimeout(next, step === 0 ? 2500 : 1800);
     return () => clearTimeout(t);
   }, [auto, running, step]); // eslint-disable-line react-hooks/exhaustive-deps
 

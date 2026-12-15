@@ -144,7 +144,7 @@ function dateHint(text: string) {
 }
 
 /** Handle one buyer message and return the reply text. */
-export async function chat(conversationId: string, channel: "web" | "whatsapp", userText: string): Promise<string> {
+export async function chat(conversationId: string, channel: "web" | "whatsapp", userText: string, opts: { scripted?: boolean } = {}): Promise<string> {
   const s = store();
   const text = userText.trim().slice(0, 2000);
   let conv = (await s.get<Conversation>("conversations", conversationId)) ?? {
@@ -158,7 +158,8 @@ export async function chat(conversationId: string, channel: "web" | "whatsapp", 
   }
 
   // Demo mode: no AI key configured, so use the fixed script with the same pricing functions.
-  if (!process.env.GEMINI_API_KEY) {
+  // Scripted mode: no AI key configured, or the guided demo (which shouldn't spend AI tokens).
+  if (!process.env.GEMINI_API_KEY || opts.scripted) {
     conv.script ??= {};
     const r = await scriptedTurn(conv.script, text, conversationId, channel);
     conv.updatedAt = new Date().toISOString();
