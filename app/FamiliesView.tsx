@@ -11,14 +11,14 @@ import { SEED_MEMBERS } from "@/lib/seed";
 const T = {
   en: {
     tag: "The makers", h1a: "Meet the", h1b: " families", sub: "تعرّفوا على الأسر التي تصنع هداياكم", subLang: "ar",
-    lead: "Every box is filled by families across Al Dhafra: dates from Liwa groves, Sadu from a ground loom, honey from desert Sidr trees. When your company orders, they share the work.",
+    lead: "Every box is filled by families across Al Dhafra: dates from Liwa groves, Sadu from a ground loom, honey from desert Sidr trees. When your company orders, they share the work. These four families are examples: the network is built to grow to many more families across the region.",
     makes: "Makes", inBoxes: "In the boxes", ready: "Ready this season", boxes: "boxes",
     endTag: "Order", endA: "Gift their", endB: " work", endLead: "Tell Hadi how many boxes you need. Your order is shared between these families.", order: "Order from Hadi",
     note: "Family profiles and photos are illustrative for this pilot (AI-generated images).",
   },
   ar: {
     tag: "الصنّاع", h1a: "تعرّفوا على", h1b: " الأسر", sub: "Meet the families", subLang: "en",
-    lead: "كل علبة تملؤها أسر من أنحاء الظفرة: تمور من بساتين ليوا، وسدو من النول الأرضي، وعسل من أشجار السدر. عندما تطلب شركتكم، تتقاسم هذه الأسر العمل.",
+    lead: "كل علبة تملؤها أسر من أنحاء الظفرة: تمور من بساتين ليوا، وسدو من النول الأرضي، وعسل من أشجار السدر. عندما تطلب شركتكم، تتقاسم هذه الأسر العمل. هذه الأسر الأربع مجرد أمثلة، والشبكة مصممة لتضم أسرًا أكثر بكثير من أنحاء المنطقة.",
     makes: "تصنع", inBoxes: "في العلب", ready: "جاهز هذا الموسم", boxes: "علبة",
     endTag: "اطلب", endA: "أهدوا", endB: " صنعتهم", endLead: "أخبروا هادي كم علبة تحتاجون، ويُوزَّع طلبكم على هذه الأسر.", order: "اطلب من هادي",
     note: "ملفات الأسر والصور توضيحية لهذه النسخة التجريبية (صور مولّدة بالذكاء الاصطناعي).",

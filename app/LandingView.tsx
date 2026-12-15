@@ -42,7 +42,7 @@ const T = {
     boxTag: "Gift boxes", boxA: "Three boxes,", boxB: " fixed prices",
     rules: ["5% off from 200 boxes", "8% off from 500", "5% VAT", "30% deposit", "at least 7 days' notice"],
     famTag: "The families", famA: "One order,", famB: " four families",
-    famLead: `An order of ${EX_QTY} Signature boxes (AED ${aed(ex.totalAed, 2)}) is offered to the families by how much each has ready. Each replies with how many they can make, and any boxes left are offered to the others.`,
+    famLead: `An order of ${EX_QTY} Signature boxes (AED ${aed(ex.totalAed, 2)}) is offered to the families by how much each has ready. Each replies with how many they can make, and any boxes left are offered to the others. These four are examples; many more families can join.`,
     boxes: "boxes", meet: "Meet the families →", heritage: "Discover Al Dhafra's heritage →",
     whyTag: "For businesses", whyA: "Why companies", whyB: " gift with us",
     why: [
@@ -78,7 +78,7 @@ const T = {
     boxTag: "علب الهدايا", boxA: "ثلاث علب،", boxB: " بأسعار ثابتة",
     rules: ["خصم 5% من 200 علبة", "خصم 8% من 500", "ضريبة 5%", "عربون 30%", "إشعار قبل 7 أيام على الأقل"],
     famTag: "الأسر", famA: "طلب واحد،", famB: " أربع أسر",
-    famLead: `طلب من ${EX_QTY} علبة مميزة (${aed(ex.totalAed, 2)} درهم) يُعرض على الأسر حسب ما لدى كل منها. ترد كل أسرة بعدد ما تستطيع صنعه، ويُعرض الباقي على الأسر الأخرى.`,
+    famLead: `طلب من ${EX_QTY} علبة مميزة (${aed(ex.totalAed, 2)} درهم) يُعرض على الأسر حسب ما لدى كل منها. ترد كل أسرة بعدد ما تستطيع صنعه، ويُعرض الباقي على الأسر الأخرى. هذه الأسر الأربع أمثلة فقط، ويمكن لأسر أكثر بكثير الانضمام.`,
     boxes: "علبة", meet: "← تعرّفوا على الأسر", heritage: "← اكتشفوا تراث الظفرة",
     whyTag: "للشركات", whyA: "لماذا تختار الشركات", whyB: " هداياها معنا",
     why: [
