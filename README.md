@@ -4,7 +4,7 @@
 
 > **Pivot, 15 Dec 2026.** Our Round 2 submission was **Wasl**, a WhatsApp + NFC/QR link between festival visitors and vendors. About 45 Tatweer teams built similar post-festival reorder tools, so we pivoted to **Hadaya Liwa**: Al Dhafra producers jointly fill corporate gift orders (Ramadan, Eid, National Day) as a cooperative. Same mission (lasting income after visitors leave), bigger repeat buyers. Carried over: WhatsApp-first and bilingual. Details: [docs/pivot.md](docs/pivot.md). The Wasl plan is kept for the record in [docs/plan.md](docs/plan.md).
 
-**Live app:** _add the Vercel URL here after deploying_ · Web chat at `/` · Admin at `/admin` · Tester log at `/test-log`
+**Live app:** https://hadaya-liwa.vercel.app · Web chat at `/` · Admin at `/admin` · Tester log at `/test-log`
 
 ## What it does
 
