@@ -53,7 +53,8 @@ export default function Admin() {
     <main className="wide">
       <h1>Hadaya Liwa admin</h1>
       <p className="sub">Refreshes every 5 s · last update {updated}. Payments, VAT and deposits are simulated.</p>
-      <div className="banner">Mode · assistant: <b>{data.mode.ai}</b> · storage: <b>{data.mode.storage}</b> · WhatsApp: <b>{data.mode.whatsapp}</b> · <a href="/phones">producer phones</a></div>
+      <div className="banner">Mode · assistant: <b>{data.mode.ai}</b> · storage: <b>{data.mode.storage}</b> · WhatsApp: <b>{data.mode.whatsapp}</b> · <a href="/phones">producer phones</a>{" "}
+        <button className="ghost" onClick={() => { if (confirm("Delete all orders, chats and simulated messages, and restore member stock? Tester logs and member phones are kept.")) post({ action: "reset" }); }}>Reset demo data</button></div>
 
       <h2>Orders ({data.orders.length})</h2>
       {data.orders.length === 0 && <p className="sub">No orders yet.</p>}

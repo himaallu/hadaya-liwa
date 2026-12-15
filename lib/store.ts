@@ -3,7 +3,7 @@
 // and without either it falls back to process memory (local dev and tests only:
 // on Vercel, memory is not shared between function instances).
 import { createClient, SupabaseClient } from "@supabase/supabase-js";
-import { get as blobGet, put as blobPut, list as blobList } from "@vercel/blob";
+import { get as blobGet, put as blobPut, list as blobList, del as blobDel } from "@vercel/blob";
 
 export interface Store {
   get<T>(collection: string, id: string): Promise<T | null>;
@@ -11,6 +11,8 @@ export interface Store {
   /** Insert only if absent. Returns false if the id already existed (used for dedupe). */
   insertIfAbsent<T>(collection: string, id: string, data: T): Promise<boolean>;
   list<T>(collection: string): Promise<T[]>;
+  /** Delete every document in a collection. */
+  clear(collection: string): Promise<void>;
 }
 
 class MemoryStore implements Store {
@@ -35,6 +37,9 @@ class MemoryStore implements Store {
   async list<T>(c: string) {
     return [...this.col(c).values()].sort((a, b) => a.at - b.at).map((r) => structuredClone(r.data) as T);
   }
+  async clear(c: string) {
+    this.data.delete(c);
+  }
 }
 
 class SupabaseStore implements Store {
@@ -58,6 +63,10 @@ class SupabaseStore implements Store {
     const { data, error } = await this.sb.from("docs").select("data").eq("collection", c).order("created_at", { ascending: true }).limit(1000);
     if (error) throw error;
     return (data ?? []).map((r) => r.data as T);
+  }
+  async clear(c: string) {
+    const { error } = await this.sb.from("docs").delete().eq("collection", c);
+    if (error) throw error;
   }
 }
 
@@ -103,6 +112,14 @@ class BlobStore implements Store {
     } while (cursor);
     const docs = await Promise.all(pathnames.map((p) => this.read<{ at: number; data: T }>(p)));
     return docs.filter((d): d is { at: number; data: T } => d !== null).sort((a, b) => a.at - b.at).map((d) => d.data);
+  }
+  async clear(c: string) {
+    let cursor: string | undefined;
+    do {
+      const page = await blobList({ prefix: `${c}/`, cursor, limit: 1000 });
+      if (page.blobs.length) await blobDel(page.blobs.map((b) => b.url));
+      cursor = page.hasMore ? page.cursor : undefined;
+    } while (cursor);
   }
 }
 

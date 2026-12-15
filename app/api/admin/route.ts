@@ -3,7 +3,7 @@ import { isAdmin } from "@/lib/auth";
 import { store, storeKind } from "@/lib/store";
 import { aiMode } from "@/lib/agent";
 import { twilioConfigured } from "@/lib/whatsapp";
-import { AllocationRow, getMembers, Order, setAllocationStatus, updateMember } from "@/lib/orders";
+import { AllocationRow, getMembers, Order, resetDemoData, setAllocationStatus, updateMember } from "@/lib/orders";
 
 export const dynamic = "force-dynamic";
 
@@ -26,6 +26,10 @@ export async function POST(req: NextRequest) {
       if (typeof body.phone === "string") patch.phone = body.phone;
       if (body.stockBoxes != null) patch.stockBoxes = Math.max(0, Math.floor(Number(body.stockBoxes)));
       return NextResponse.json(await updateMember(String(body.id), patch));
+    }
+    if (body.action === "reset") {
+      await resetDemoData();
+      return NextResponse.json({ ok: true });
     }
     if (body.action === "allocation" && ["pending", "accepted", "declined"].includes(body.status)) {
       await setAllocationStatus(String(body.id), body.status);

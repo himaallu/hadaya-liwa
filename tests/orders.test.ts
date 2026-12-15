@@ -48,3 +48,22 @@ describe("order flow: quote → confirm → producer replies", () => {
     expect(after.find((a) => a.memberId === "m2")!.status).toBe("pending");
   });
 });
+
+describe("resetDemoData", () => {
+  beforeEach(() => setStoreForTests(newMemoryStore()));
+  it("clears orders and restores stock but keeps phones and test logs", async () => {
+    const { resetDemoData } = await import("../lib/orders");
+    await getMembers();
+    await updateMember("m1", { phone: "+971555555555" });
+    const q = (await createQuote({ qty: 100, tier: "essential", deliver_by: "2027-01-10", city: "Dubai", company: "X" }, "c", TODAY)) as unknown as { quote_id: string };
+    await confirmOrder(q.quote_id, "c", "web", TODAY);
+    await store().put("test_logs", "t1", { name: "A" });
+    await resetDemoData();
+    expect(await store().list("orders")).toHaveLength(0);
+    expect(await store().list("allocations")).toHaveLength(0);
+    expect(await store().list("test_logs")).toHaveLength(1);
+    const ms = await getMembers();
+    expect(ms.map((m) => m.stockBoxes)).toEqual([300, 200, 150, 50]);
+    expect(ms[0].phone).toBe("+971555555555");
+  });
+});

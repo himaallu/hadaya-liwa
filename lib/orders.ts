@@ -210,3 +210,12 @@ export async function setAllocationStatus(id: string, status: AllocationStatus) 
   if (!a) throw new Error("No such allocation");
   await s.put("allocations", id, { ...a, status, respondedAt: new Date().toISOString() });
 }
+
+/** Demo reset: remove orders, quotes, shares, chats and simulated messages, and restore member stock.
+ *  Member phone numbers set in /admin and the tester log are kept. */
+export async function resetDemoData() {
+  const s = store();
+  const phones = new Map((await s.list<Member>("members")).map((m) => [m.id, m.phone]));
+  for (const c of ["orders", "quotes", "allocations", "conversations", "outbox", "processed_messages", "members"]) await s.clear(c);
+  for (const m of seedMembersWithEnvPhones()) await s.put("members", m.id, { ...m, phone: phones.get(m.id) || m.phone });
+}
