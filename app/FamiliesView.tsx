@@ -14,14 +14,14 @@ const T = {
     lead: "Every box is filled by families across Al Dhafra: dates from Liwa groves, Sadu from a ground loom, honey from desert Sidr trees. When your company orders, they share the work.",
     makes: "Makes", inBoxes: "In the boxes", ready: "Ready this season", boxes: "boxes",
     endTag: "Order", endA: "Gift their", endB: " work", endLead: "Tell Hadi how many boxes you need. Your order is shared between these families.", order: "Order from Hadi",
-    note: "Family profiles are illustrative for this pilot.",
+    note: "Family profiles and photos are illustrative for this pilot (AI-generated images).",
   },
   ar: {
     tag: "الصنّاع", h1a: "تعرّفوا على", h1b: " الأسر", sub: "Meet the families", subLang: "en",
     lead: "كل علبة تملؤها أسر من أنحاء الظفرة: تمور من بساتين ليوا، وسدو من النول الأرضي، وعسل من أشجار السدر. عندما تطلب شركتكم، تتقاسم هذه الأسر العمل.",
     makes: "تصنع", inBoxes: "في العلب", ready: "جاهز هذا الموسم", boxes: "علبة",
     endTag: "اطلب", endA: "أهدوا", endB: " صنعتهم", endLead: "أخبروا هادي كم علبة تحتاجون، ويُوزَّع طلبكم على هذه الأسر.", order: "اطلب من هادي",
-    note: "ملفات الأسر توضيحية لهذه النسخة التجريبية.",
+    note: "ملفات الأسر والصور توضيحية لهذه النسخة التجريبية (صور مولّدة بالذكاء الاصطناعي).",
   },
 } as const;
 
@@ -43,7 +43,10 @@ export default function FamiliesView({ lang }: { lang: Lang }) {
         const m = SEED_MEMBERS.find((x) => x.id === f.memberId)!;
         return (
           <section key={f.memberId} className={`lx-section fam ${i % 2 ? "flip" : ""}`} id={f.memberId}>
-            <Reveal className="fam-art"><CraftArt craft={f.craft} /></Reveal>
+            <Reveal className="fam-art fam-photo">
+              <img src={f.photo} alt={ar ? f.taglineAr : f.taglineEn} width={1200} height={800} loading="lazy" />
+              <span className="fam-badge"><CraftArt craft={f.craft} /></span>
+            </Reveal>
             <Reveal className="fam-text" delay={100}>
               <span className="tag">{ar ? f.placeAr : f.placeEn} · <span lang={ar ? "en" : "ar"}>{ar ? f.placeEn : f.placeAr}</span></span>
               <h2 className="display-sm">{ar ? m.nameAr : m.nameEn}</h2>

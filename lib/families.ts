@@ -4,6 +4,8 @@ export type Craft = "dates" | "paste" | "sadu" | "honey";
 export interface FamilyProfile {
   memberId: string;
   craft: Craft;
+  /** Photo in public/img (AI-generated illustration, no real person). */
+  photo: string;
   placeEn: string;
   placeAr: string;
   taglineEn: string;
@@ -17,7 +19,7 @@ export interface FamilyProfile {
 
 export const FAMILIES: FamilyProfile[] = [
   {
-    memberId: "m1", craft: "dates", placeEn: "Liwa oasis", placeAr: "واحة ليوا",
+    memberId: "m1", photo: "/img/m1-dates.webp", craft: "dates", placeEn: "Liwa oasis", placeAr: "واحة ليوا",
     taglineEn: "Khalas and Fard dates from a family grove",
     taglineAr: "تمور خلاص وفرض من بستان العائلة",
     storyEn: "Three generations have tended the same palm grove at the edge of the Liwa dunes. The harvest is picked by hand in late summer, sorted at home, and packed for the boxes in 500 g trays.",
@@ -27,7 +29,7 @@ export const FAMILIES: FamilyProfile[] = [
     makesAr: ["تمور خلاص وفرض", "تمور فاخرة مفروزة"],
   },
   {
-    memberId: "m2", craft: "paste", placeEn: "Ghayathi", placeAr: "غياثي",
+    memberId: "m2", photo: "/img/m2-paste.webp", craft: "paste", placeEn: "Ghayathi", placeAr: "غياثي",
     taglineEn: "Date paste and dibs, cooked the old way",
     taglineAr: "معجون التمر والدبس على الطريقة القديمة",
     storyEn: "The farm presses the dates that are too soft to sell whole and slow-cooks them into paste and dibs, the dark date syrup served with bread and coffee. Nothing from the harvest goes to waste.",
@@ -37,7 +39,7 @@ export const FAMILIES: FamilyProfile[] = [
     makesAr: ["معجون التمر", "الدبس"],
   },
   {
-    memberId: "m3", craft: "sadu", placeEn: "Madinat Zayed", placeAr: "مدينة زايد",
+    memberId: "m3", photo: "/img/m3-sadu.webp", craft: "sadu", placeEn: "Madinat Zayed", placeAr: "مدينة زايد",
     taglineEn: "Sadu woven on a ground loom, and home-made bakhoor",
     taglineAr: "سدو منسوج على النول الأرضي، وبخور من البيت",
     storyEn: "Sadu is Bedouin weaving: goat and sheep wool, dyed and woven on a ground loom into bands of red, black and white with triangles and diamonds. Each Heritage box carries a small woven piece, and the bakhoor is blended at home.",
@@ -47,7 +49,7 @@ export const FAMILIES: FamilyProfile[] = [
     makesAr: ["قطع سدو منسوجة يدوياً", "أغلفة سدو للعلب", "بخور"],
   },
   {
-    memberId: "m4", craft: "honey", placeEn: "Al Dhafra desert", placeAr: "صحراء الظفرة",
+    memberId: "m4", photo: "/img/m4-honey.webp", craft: "honey", placeEn: "Al Dhafra desert", placeAr: "صحراء الظفرة",
     taglineEn: "Sidr honey from hives among the desert trees",
     taglineAr: "عسل السدر من خلايا بين أشجار الصحراء",
     storyEn: "A small apiary moves its hives to the Sidr trees when they flower. The honey is thick and amber, harvested in small batches, which is why this family has the least stock and the most to gain from steady orders.",

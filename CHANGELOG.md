@@ -5,6 +5,9 @@ All notable changes to this project are recorded here, newest first.
 ## 15 Dec 2026
 
 ### Added (tester feedback)
+- Heritage page (`/heritage`, `/ar/heritage`): Al Dhafra's land, history, crafts and festivals, and how Hadaya Liwa bridges businesses and families.
+- Photos (AI-generated illustrations, labelled as such): Liwa panorama band, gift box, one per family.
+- Simpler 4-step flow on the landing page, a heritage-led description line, and Hadi introduced as our WhatsApp assistant everywhere.
 - Arabic version of the landing and families pages at `/ar` and `/ar/families` (right-to-left, IBM Plex Sans Arabic), with an English / عربي switch in the menu.
 - The guided demo uses the scripted assistant (same rules and prices, no AI tokens) and plays faster. The buyer chat still uses Gemini.
 - One-line summary under the landing headline, and a flow diagram in How it works.

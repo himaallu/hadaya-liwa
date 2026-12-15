@@ -15,6 +15,7 @@ export function SiteNav({ lang = "en", path = "/" }: { lang?: Lang; path?: strin
         <span className="lx-nav-avatar"><Hadi variant="head" /></span>
         {ar ? "هدايا ليوا" : "Hadaya Liwa"}
       </Link>
+      <Link href={ar ? "/ar/heritage" : "/heritage"}>{ar ? "تراث الظفرة" : "Heritage"}</Link>
       <Link href={`${home}#how`}>{ar ? "كيف نعمل" : "How it works"}</Link>
       <Link href={`${home}#boxes`}>{ar ? "العلب" : "Boxes"}</Link>
       <Link href={ar ? "/ar/families" : "/families"}>{ar ? "الأسر" : "The families"}</Link>
@@ -35,6 +36,7 @@ export function SiteFooter({ lang = "en" }: { lang?: Lang }) {
         <div className="lx-footer-links">
           <Link href="/chat">{ar ? "اطلب" : "Order"}</Link>
           <Link href={ar ? "/ar/families" : "/families"}>{ar ? "الأسر" : "The families"}</Link>
+          <Link href={ar ? "/ar/heritage" : "/heritage"}>{ar ? "تراث الظفرة" : "Heritage"}</Link>
           <Link href={ar ? "/ar#boxes" : "/#boxes"}>{ar ? "العلب" : "Boxes"}</Link>
           <Link href="/demo">{ar ? "عرض في دقيقة" : "1-minute demo"}</Link>
         </div>
