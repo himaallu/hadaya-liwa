@@ -126,7 +126,11 @@ export async function chat(conversationId: string, channel: "web" | "whatsapp", 
 
   const contents = conv.contents;
   contents.push({ role: "user", parts: [{ text: text || "(empty message)" }] });
-  const systemInstruction = systemPrompt(todayUae());
+  // Small models drift between languages, so state the reply language explicitly for this turn.
+  const isArabic = /[\u0600-\u06FF]/.test(text);
+  const systemInstruction =
+    systemPrompt(todayUae()) +
+    `\n\nThe buyer's latest message is in ${isArabic ? "Arabic" : "English"}. Write your whole reply in ${isArabic ? "Arabic" : "English"}.`;
   let toolCalls = 0;
   let reply = "";
 
