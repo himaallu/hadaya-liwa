@@ -24,7 +24,7 @@ describe("order flow: quote → confirm → producer replies", () => {
 
     const q = await createQuote({ qty: 250, tier: "signature", deliver_by: "2026-12-28", city: "Abu Dhabi", company: "ADNOC Test" }, "c1", TODAY);
     expect(q).toMatchObject({ ok: true, totalAed: 22443.75, depositAed: 6733.13 });
-    const quoteId = (q as { quote_id: string }).quote_id;
+    const quoteId = (q as unknown as { quote_id: string }).quote_id;
 
     expect((await confirmOrder(quoteId, "someone-else", "web", TODAY)).ok).toBe(false);
     const c = await confirmOrder(quoteId, "c1", "web", TODAY);

@@ -1,23 +1,21 @@
-// Hadaya Liwa ordering agent: one Claude conversation per buyer (web session or WhatsApp number).
-// Manual tool-use loop so we can cap tool calls per turn and keep prices tool-sourced.
-import Anthropic from "@anthropic-ai/sdk";
-import type { BetaMessageParam, BetaToolUnion, BetaToolResultBlockParam, BetaToolUseBlock } from "@anthropic-ai/sdk/resources/beta/messages/messages";
+// Hadaya Liwa ordering agent: one Gemini conversation per buyer (web session or WhatsApp number).
+// Manual function-calling loop so we can cap tool calls per turn and keep prices tool-sourced.
+import { GoogleGenAI, FunctionCallingConfigMode, type Content, type FunctionCall, type FunctionDeclaration, type Part } from "@google/genai";
 import { store } from "./store";
 import { confirmOrder, createQuote, QuoteInput, todayUae } from "./orders";
 import { TIERS } from "./rules";
 
-export const MODEL = "claude-sonnet-5-5";
+export const MODEL = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
 export const MAX_TOOL_CALLS_PER_TURN = 6;
 
-const tools: BetaToolUnion[] = [
+const functionDeclarations: FunctionDeclaration[] = [
   {
     name: "create_quote",
     description:
       "Price a corporate gift-box order from the Hadaya Liwa cooperative and save it as a quote. " +
       "Call only once you have quantity, tier or per-box budget, delivery date, city and company. " +
       "Returns every price figure (unit price, discount, VAT, total, deposit) or an error to explain to the buyer.",
-    strict: true,
-    input_schema: {
+    parametersJsonSchema: {
       type: "object",
       additionalProperties: false,
       properties: {
@@ -36,8 +34,7 @@ const tools: BetaToolUnion[] = [
     description:
       "Confirm a quote as an order after the buyer has explicitly said yes to that quote's total. " +
       "Splits the boxes across cooperative members and messages each producer their share.",
-    strict: true,
-    input_schema: {
+    parametersJsonSchema: {
       type: "object",
       additionalProperties: false,
       properties: { quote_id: { type: "string", description: "quote_id returned by create_quote" } },
@@ -46,11 +43,17 @@ const tools: BetaToolUnion[] = [
   },
 ];
 
+function addDays(isoDate: string, days: number) {
+  const d = new Date(isoDate + "T00:00:00Z");
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+}
+
 function systemPrompt(today: string) {
   const tiers = Object.values(TIERS).map((t) => `- ${t.nameEn} / ${t.nameAr}: ${t.contentsEn}`).join("\n");
   return `You are the ordering assistant for Hadaya Liwa (هدايا ليوا), a cooperative of Al Dhafra producers (date farmers, Sadu weavers, bakhoor and honey makers) who jointly fill corporate gift orders for Ramadan, Eid and National Day. You talk with company buyers on WhatsApp or web chat.
 
-Today is ${today} (UAE).
+Today is ${today} (UAE). Delivery must be at least 7 days away: the earliest deliver-by date is ${addDays(today, 7)}. If the buyer asks for an earlier date, say so straight away and ask for a later one.
 
 Your job: take the buyer from first message to a confirmed order.
 1. Collect these five details, asking for ONE at a time, in this order unless the buyer already gave some: number of boxes; tier or per-box budget; deliver-by date; delivery city; company name. Don't re-ask for anything already given. Turn relative dates ("next Thursday", "before Eid") into a YYYY-MM-DD date and say which date you used.
@@ -64,25 +67,26 @@ Rules:
 - Never state, estimate or calculate a price, discount, VAT, total, deposit or availability yourself. Every number you give must come from a tool result in this conversation. If asked about prices before you have a quote, say you'll price it once you have the details.
 - If a tool returns an error, explain it plainly and ask for what's needed to fix it (for example a later delivery date).
 - Payment, VAT invoicing and the deposit are simulated in this pilot; say so when you present a quote or confirm an order. Never ask for card or bank details.
-- Reply in the language of the buyer's latest message: Arabic (Gulf-friendly Modern Standard Arabic) or English.
-- Keep replies short and plain: this is a phone chat. No markdown headings or tables; short lines and simple bullets are fine.
+- Reply in the language of the buyer's latest message: Arabic (Gulf-friendly Modern Standard Arabic) or English. In Arabic, address the buyer in the polite plural (تفضلون، ترغبون), never with gendered singular forms, since you don't know who is writing.
+- When presenting a quote, unitPriceAed is the price BEFORE the discount; if there is a discount, give unitPriceAfterDiscountAed as the discounted price.
+- Keep replies short and plain: this is a phone chat. No markdown: no headings, tables or **double asterisks**. Short lines and "- " bullets are fine.
 - Stay on gift orders. For anything else, say briefly what you can help with.`;
 }
 
 interface Conversation {
   id: string;
   channel: "web" | "whatsapp";
-  messages: BetaMessageParam[];
+  contents: Content[];
   updatedAt: string;
 }
 
-let _client: Anthropic | null = null;
-const client = () => (_client ??= new Anthropic());
+let _ai: GoogleGenAI | null = null;
+const ai = () => (_ai ??= new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY, apiVersion: "v1beta", httpOptions: { timeout: 25_000, retryOptions: { attempts: 3, initialDelay: 1, maxDelay: 4 } } }));
 
-async function runTool(block: BetaToolUseBlock, conv: Conversation): Promise<string> {
+async function runTool(call: FunctionCall, conv: Conversation): Promise<Record<string, unknown>> {
   try {
-    if (block.name === "create_quote") {
-      const i = block.input as Record<string, unknown>;
+    const i = (call.args ?? {}) as Record<string, unknown>;
+    if (call.name === "create_quote") {
       const input: QuoteInput = {
         qty: Number(i.qty),
         tier: i.tier && i.tier !== "unknown" ? (i.tier as QuoteInput["tier"]) : undefined,
@@ -91,76 +95,79 @@ async function runTool(block: BetaToolUseBlock, conv: Conversation): Promise<str
         city: String(i.city ?? ""),
         company: String(i.company ?? ""),
       };
-      return JSON.stringify(await createQuote(input, conv.id));
+      return await createQuote(input, conv.id);
     }
-    if (block.name === "confirm_order") {
-      const i = block.input as { quote_id?: string };
-      return JSON.stringify(await confirmOrder(String(i.quote_id ?? ""), conv.id, conv.channel));
+    if (call.name === "confirm_order") {
+      return await confirmOrder(String(i.quote_id ?? ""), conv.id, conv.channel);
     }
-    return JSON.stringify({ ok: false, error: `Unknown tool ${block.name}` });
+    return { ok: false, error: `Unknown tool ${call.name}` };
   } catch (e) {
     console.error("[agent] tool error", e);
-    return JSON.stringify({ ok: false, error: "Internal error running the tool. Apologise and ask the buyer to try again." });
+    return { ok: false, error: "Internal error running the tool. Apologise and ask the buyer to try again." };
   }
 }
 
 const RESET_WORDS = new Set(["reset", "restart", "new order", "طلب جديد", "ابدأ من جديد"]);
+const FALLBACK = "Sorry, something went wrong on our side. Please send your last message again.\nعذراً، حدث خطأ. أرسل رسالتك مرة أخرى من فضلك.";
 
 /** Handle one buyer message and return the reply text. */
 export async function chat(conversationId: string, channel: "web" | "whatsapp", userText: string): Promise<string> {
   const s = store();
   const text = userText.trim().slice(0, 2000);
   let conv = (await s.get<Conversation>("conversations", conversationId)) ?? {
-    id: conversationId, channel, messages: [], updatedAt: new Date().toISOString(),
+    id: conversationId, channel, contents: [], updatedAt: new Date().toISOString(),
   };
+  conv.contents ??= [];
   if (RESET_WORDS.has(text.toLowerCase())) {
-    conv = { ...conv, messages: [] };
+    conv = { ...conv, contents: [] };
     await s.put("conversations", conversationId, conv);
     return "Started a new order. How many gift boxes do you need?\nبدأنا طلباً جديداً. كم علبة هدايا تحتاج؟";
   }
 
-  const messages = conv.messages;
-  messages.push({ role: "user", content: text || "(empty message)" });
-  const system = systemPrompt(todayUae());
+  const contents = conv.contents;
+  contents.push({ role: "user", parts: [{ text: text || "(empty message)" }] });
+  const systemInstruction = systemPrompt(todayUae());
   let toolCalls = 0;
   let reply = "";
 
   for (let round = 0; round < MAX_TOOL_CALLS_PER_TURN + 2; round++) {
     const limitHit = toolCalls >= MAX_TOOL_CALLS_PER_TURN;
-    const response = await client().beta.messages.create({
+    const response = await ai().models.generateContent({
       model: MODEL,
-      max_tokens: 16000,
-      betas: ["server-side-fallback-2026-07-01"],
-      fallbacks: "default",
-      output_config: { effort: "low" },
-      system,
-      tools,
-      tool_choice: limitHit ? { type: "none" } : { type: "auto" },
-      messages,
+      contents,
+      config: {
+        systemInstruction,
+        tools: [{ functionDeclarations }],
+        toolConfig: { functionCallingConfig: { mode: limitHit ? FunctionCallingConfigMode.NONE : FunctionCallingConfigMode.AUTO } },
+      },
     });
-    messages.push({ role: "assistant", content: response.content } as BetaMessageParam);
-
-    if (response.stop_reason === "refusal") {
-      reply = "Sorry, I can't help with that. I can help you order corporate gift boxes.\nعذراً، لا أستطيع المساعدة في ذلك. يمكنني مساعدتك في طلب علب الهدايا.";
+    const candidate = response.candidates?.[0];
+    if (!candidate?.content?.parts?.length) {
+      console.warn("[agent] empty candidate", candidate?.finishReason, response.promptFeedback);
       break;
     }
-    const toolUses = response.content.filter((b): b is BetaToolUseBlock => b.type === "tool_use");
-    reply = response.content.filter((b) => b.type === "text").map((b) => (b as { text: string }).text).join("\n").trim();
-    if (response.stop_reason !== "tool_use" || toolUses.length === 0) break;
+    // Keep the model's turn exactly as returned (it carries thought signatures Gemini needs back).
+    contents.push({ role: "model", parts: candidate.content.parts });
 
-    const results: BetaToolResultBlockParam[] = [];
-    for (const tu of toolUses) {
+    const calls = candidate.content.parts.filter((p): p is Part & { functionCall: FunctionCall } => Boolean(p.functionCall)).map((p) => p.functionCall);
+    reply = candidate.content.parts.filter((p) => p.text && !p.thought).map((p) => p.text).join("").trim();
+    if (calls.length === 0) break;
+
+    const results: Part[] = [];
+    for (const call of calls) {
+      let response: Record<string, unknown>;
       if (toolCalls >= MAX_TOOL_CALLS_PER_TURN) {
-        results.push({ type: "tool_result", tool_use_id: tu.id, is_error: true, content: "Tool call limit for this turn reached. Reply to the buyer now." });
-        continue;
+        response = { ok: false, error: "Tool call limit for this turn reached. Reply to the buyer now." };
+      } else {
+        toolCalls++;
+        response = await runTool(call, conv);
       }
-      toolCalls++;
-      results.push({ type: "tool_result", tool_use_id: tu.id, content: await runTool(tu, conv) });
+      results.push({ functionResponse: { id: call.id, name: call.name, response } });
     }
-    messages.push({ role: "user", content: results });
+    contents.push({ role: "user", parts: results });
   }
 
-  if (!reply) reply = "Sorry, something went wrong on our side. Please send your last message again.\nعذراً، حدث خطأ. أرسل رسالتك مرة أخرى من فضلك.";
+  if (!reply) reply = FALLBACK;
   conv.updatedAt = new Date().toISOString();
   await s.put("conversations", conversationId, conv);
   return reply;

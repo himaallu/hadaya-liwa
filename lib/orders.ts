@@ -121,6 +121,7 @@ export async function createQuote(input: QuoteInput, conversationId: string, tod
     box_contents: TIERS[tier].contentsEn,
     box_contents_ar: TIERS[tier].contentsAr,
     ...pricing,
+    unitPriceAfterDiscountAed: Math.round(pricing.unitPriceAed * (100 - pricing.discountPct)) / 100,
     deliver_by: quote.deliverBy,
     city: quote.city,
     company: quote.company,

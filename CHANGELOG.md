@@ -8,7 +8,8 @@ All notable changes to this project are recorded here, newest first.
 - **Pivoted from Wasl to Hadaya Liwa (هدايا ليوا).** Al Dhafra producers jointly fill corporate gift orders as a cooperative, instead of a visitor-to-vendor reorder link. See `docs/pivot.md`. `docs/plan.md` is kept as the Round 2 record.
 
 ### Added
-- Working core for Milestone 3: Next.js app with pricing and allocation rules (`lib/rules.ts`), Claude ordering agent, web chat, Twilio WhatsApp webhook, producer accept/decline, `/admin` dashboard and `/test-log` form.
+- Ordering agent runs on Google Gemini (`gemini-3.5-flash-lite`, set `GEMINI_MODEL` to change), with retries and a 25-second timeout.
+- Working core for Milestone 3: Next.js app with pricing and allocation rules (`lib/rules.ts`), Gemini ordering agent, web chat, Twilio WhatsApp webhook, producer accept/decline, `/admin` dashboard and `/test-log` form.
 
 ## 10 Dec 2026
 

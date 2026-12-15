@@ -33,7 +33,7 @@ Worked example (tested in `tests/rules.test.ts`): 250 Signature boxes → AED 22
 | Real | Simulated |
 | --- | --- |
 | WhatsApp messages to buyers and producers (Twilio WhatsApp Sandbox) | **Payments**: no payment link, no money collected |
-| AI assistant (Claude, `claude-sonnet-5-5`) in Arabic and English | **VAT**: calculated and shown, no tax invoice issued |
+| AI assistant (Google Gemini, `gemini-3.5-flash-lite` by default) in Arabic and English | **VAT**: calculated and shown, no tax invoice issued |
 | Pricing, discounts and allocation rules | **Deposits**: calculated and shown, not collected |
 | Orders, allocations and accept/decline stored in Supabase | **Producers and stock**: 4 sample members with sample stock and earnings |
 | Producer accept/decline by WhatsApp reply | **Delivery and logistics**: not handled |
@@ -68,7 +68,7 @@ Without Supabase variables the app keeps data in memory, which is fine locally b
 
 ```
 lib/rules.ts         Pricing, delivery-date and allocation rules (pure, unit-tested)
-lib/agent.ts         Claude tool-use loop: create_quote, confirm_order; max 6 tool calls per turn
+lib/agent.ts         Gemini function-calling loop: create_quote, confirm_order; max 6 tool calls per turn
 lib/orders.ts        Quotes, orders, allocations, producer 1/2 replies
 lib/store.ts         Supabase document store (in-memory fallback for local dev)
 lib/whatsapp.ts      Twilio WhatsApp sender
