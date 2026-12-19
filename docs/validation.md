@@ -51,5 +51,5 @@ agreement.
 
 ## Proof
 
-- `docs/proof/` holds screenshots shared with the permission of the people involved, with phone numbers and personal
-  details removed.
+- Written notes of interest (for example from the Liwa Date Store) will be added to `docs/proof/` once received,
+  shared with permission and with phone numbers and personal details removed.
