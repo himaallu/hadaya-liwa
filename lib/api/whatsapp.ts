@@ -46,7 +46,7 @@ export async function POST(req: Request) {
 
 /** GET /api/whatsapp: how to join the Twilio WhatsApp sandbox (number, join code, QR), for the home page and /chat. */
 export async function GET() {
-  const from = (process.env.TWILIO_WHATSAPP_FROM ?? "").replace(/^whatsapp:/, "");
+  const from = (process.env.TWILIO_WHATSAPP_FROM ?? "").trim().replace(/^whatsapp:/, "");
   const raw = (process.env.TWILIO_SANDBOX_JOIN_CODE ?? process.env.NEXT_PUBLIC_SANDBOX_JOIN ?? "").trim();
   const join = raw ? (/^join\s/i.test(raw) ? raw.replace(/^join\s+/i, "join ") : `join ${raw}`) : "";
   const live = twilioConfigured() && Boolean(from && join);

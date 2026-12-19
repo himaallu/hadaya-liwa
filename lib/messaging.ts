@@ -60,8 +60,11 @@ export function normalizePhone(p: string): string {
   return p.replace(/^whatsapp:/, "").replace(/[\s-]/g, "");
 }
 
+/** Env values with stray spaces or line breaks from copy-paste removed. */
+const env = (k: string) => process.env[k]?.trim() || undefined;
+
 export const twilioConfigured = () =>
-  Boolean(process.env.TWILIO_ACCOUNT_SID && process.env.TWILIO_AUTH_TOKEN && process.env.TWILIO_WHATSAPP_FROM);
+  Boolean(env("TWILIO_ACCOUNT_SID") && env("TWILIO_AUTH_TOKEN") && env("TWILIO_WHATSAPP_FROM"));
 
 const twiml = () => new Response(new twilio.twiml.MessagingResponse().toString(), { headers: { "content-type": "text/xml" } });
 
@@ -69,9 +72,9 @@ export const twilioProvider: MessagingProvider = {
   name: "twilio",
   async send(to, body) {
     try {
-      const client = twilio(process.env.TWILIO_ACCOUNT_SID!, process.env.TWILIO_AUTH_TOKEN!);
+      const client = twilio(env("TWILIO_ACCOUNT_SID")!, env("TWILIO_AUTH_TOKEN")!);
       // WhatsApp caps a message at 1600 characters.
-      const msg = await client.messages.create({ from: process.env.TWILIO_WHATSAPP_FROM!, to: `whatsapp:${normalizePhone(to)}`, body: body.slice(0, 1590) });
+      const msg = await client.messages.create({ from: env("TWILIO_WHATSAPP_FROM")!, to: `whatsapp:${normalizePhone(to)}`, body: body.slice(0, 1590) });
       return msg.sid;
     } catch (e) {
       console.error("[messaging] twilio send failed", e);
@@ -79,7 +82,7 @@ export const twilioProvider: MessagingProvider = {
     }
   },
   async receive(req) {
-    const token = process.env.TWILIO_AUTH_TOKEN;
+    const token = env("TWILIO_AUTH_TOKEN");
     if (!token) return { ok: false, response: new Response("WhatsApp is not configured", { status: 503 }) };
     const raw = await req.text();
     const params = Object.fromEntries(new URLSearchParams(raw));
