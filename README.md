@@ -8,6 +8,7 @@ Tatweer Hackathon Edition 2 · Track 2: Community
 
 | Open this | What you see |
 | --- | --- |
+| [**Demo video (2:44)**](docs/hadaya-liwa-demo.mp4) | A recorded walkthrough of the live site and a full order, from first message to paid deposit. |
 | [**1-minute demo**](https://hadaya-liwa.vercel.app/demo) | Press **Auto-play**: a full order from first message to paid deposit, with the families' phones and the dashboard side by side. Best place to start. |
 | [Home](https://hadaya-liwa.vercel.app) · [عربي](https://hadaya-liwa.vercel.app/ar) | What we do, how it works, the gift boxes, why companies gift with us |
 | [Order on WhatsApp with Hadi](https://hadaya-liwa.vercel.app/chat) | Chat with Hadi, our assistant, as a company buyer (English or Arabic) |
