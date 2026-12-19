@@ -17,6 +17,7 @@ Tatweer Hackathon Edition 2 · Track 2: Community
 | [Family phones](https://hadaya-liwa.vercel.app/phones) | Each family's WhatsApp thread: simulated for demo numbers, live for real ones |
 | [Admin](https://hadaya-liwa.vercel.app/admin) | Live orders, shares and deposits (password protected) |
 | [Tester log](https://hadaya-liwa.vercel.app/test-log) | Feedback form for testers |
+| [**Validation: who we spoke to**](docs/validation.md) | The producers, buyers and advisors we pitched, what they said, and our next steps |
 
 > **Payments, VAT and deposits are simulated.** Prices, discounts, VAT and the 30% deposit are calculated for real, but the checkout page collects no card details and no money moves. The four families and their photos are illustrative (AI-generated images).
 
